@@ -1,0 +1,12 @@
+ticket:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('TICKET_DB', '../data/ticket.duckdb') }}"
+      threads: 1
+      # Set once, when the file opens: DuckDB does not let the spill folder change after using it.
+      config_options:
+        memory_limit: "{{ env_var('TICKET_MEMORY', '6GB') }}"
+        temp_directory: "../data/spill"
+        preserve_insertion_order: false

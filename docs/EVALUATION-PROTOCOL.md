@@ -42,3 +42,10 @@ If the headline is not better than repeating last month, the report will say so 
 - The archive has no days between 18 March and 30 June 2026. July is compared with March, against the official change of the same four months.
 - One day a week was recovered. January 2025 has two days and February three.
 - The official series was downloaded and its last months were seen while checking that the file had them. No index of ours existed then.
+
+## Added before computing
+
+- August 2024 only has its last two weeks, so September 2024 is not compared. The first change measured is October 2024.
+- December 2026 is not over and has no official figure yet. Its estimate is published as a forecast, to be checked when INDEC publishes.
+- The rows of the panel are products in a banner and region, and "at least five branches" is counted for the retailer in that region and month.
+- The class of a product comes from the rule that matches earliest in its description, because the first word says what a thing is: "ravioles de ricota" are pasta. Retailers whose words no rule knows do not vote. The first version was read on a sample, its repeated mistakes were corrected, and the final accuracy comes from **a new sample drawn after the last change: 282 of 300 right (94%)**, and 129 of the 134 sold by more than one retailer. The 300 verdicts are in `warehouse/checks/class_sample.csv`.

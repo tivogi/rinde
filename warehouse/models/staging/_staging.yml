@@ -1,0 +1,10 @@
+version: 2
+models:
+  - name: stg_prices
+    description: One row per product, branch and day, typed. Nothing is corrected.
+    config: { event_time: day }
+  - name: stg_branches
+    description: Branches with the region INDEC would give them.
+    config: { event_time: day }
+  - name: stg_banners
+    description: Chains and the brands they trade under.

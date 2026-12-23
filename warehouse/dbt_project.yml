@@ -1,0 +1,19 @@
+name: ticket
+version: "0.1.0"
+profile: ticket
+model-paths: [models]
+seed-paths: [seeds]
+macro-paths: [macros]
+test-paths: [tests/data_tests]
+target-path: target
+clean-targets: [target]
+flags:
+  send_anonymous_usage_stats: false
+  require_batched_execution_for_custom_microbatch_strategy: true
+vars:
+  raw: "../data/raw"
+models:
+  ticket:
+    staging: { +materialized: view }
+    intermediate: { +materialized: table }
+    marts: { +materialized: table }

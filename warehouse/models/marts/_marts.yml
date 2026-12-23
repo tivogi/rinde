@@ -1,0 +1,6 @@
+version: 2
+models:
+  - name: mart_coverage
+    description: Who reported each day, how much, and whether their prices are alive.
+    data_tests:
+      - unique_together: { columns: [day, banner] }
