@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Changuito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--blue);font:500 1.0625rem/1.4 var(--face);min-height:100vh}
+button,select{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+.shop{display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,34vw,500px);min-height:100vh}
+.aisle{padding:clamp(1rem,2.4vw,2.2rem) 0 0;display:flex;flex-direction:column;min-width:0;position:sticky;top:0;height:100vh;min-height:640px}
+.top{padding:0 clamp(1rem,3vw,2.8rem);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem}
+h1{font-weight:900;font-stretch:62%;font-size:clamp(3.3rem,7.7vw,7.4rem);line-height:.84;letter-spacing:-.025em;text-wrap:balance}
+.lang button{min-width:44px;min-height:44px;font-weight:700}.lang [aria-pressed=true]{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.3em}
+.sub{grid-column:1/-1;font-size:clamp(1.05rem,1.4vw,1.3rem);line-height:1.32;max-width:50ch;font-weight:550;text-wrap:pretty}
+/* shelves: the price cards hang from a blue rail */
+.shelves{flex:1;min-height:0;margin-top:clamp(1rem,2.6vh,1.8rem);display:grid;grid-auto-rows:minmax(0,14.5rem);gap:clamp(.7rem,1.8vh,1.2rem)}
+.rail{background:linear-gradient(var(--blue) 0 14px,transparent 14px);padding:6px clamp(1rem,3vw,2.8rem) 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,.8vw,12px)}
+.card{position:relative;container-type:inline-size;display:grid;grid-template-rows:auto 1fr auto auto;text-align:left;align-content:start;padding:.55rem .55rem .5rem;background:#fff;color:var(--blue);transform-origin:50% 0;min-width:0;border:2px solid var(--blue);border-top-width:8px}
+.card .n{font-weight:700;font-stretch:80%;font-size:.95rem;line-height:1.14}
+.card .p{font-weight:900;font-stretch:62%;font-size:39cqw;line-height:.9;letter-spacing:-.03em;white-space:nowrap;align-self:end;margin:.3rem 0 .35rem}
+.card .u{font-size:.84rem;font-stretch:80%;line-height:1.15;font-weight:600}
+.card svg{width:100%;height:clamp(18px,3.2vh,30px);margin-top:.4rem;display:block}
+.card[aria-pressed=true]{background:var(--offer)}.card[aria-pressed=true] .p{color:var(--red)}
+.card:hover{rotate:-1.2deg}
+/* the days are pushed like a cart */
+.week{margin-top:auto;padding:clamp(1rem,2.4vh,1.6rem) clamp(1rem,3vw,2.8rem) clamp(1rem,2.4vh,1.6rem);background:var(--paper)}
+.track{position:relative;height:74px}
+.track::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--blue)}
+.track input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:grab;margin:0}
+.cart{position:absolute;bottom:3px;width:84px;left:0;pointer-events:none}
+.track:has(:focus-visible) .cart{outline:4px solid var(--red);outline-offset:2px}
+.days{display:flex;justify-content:space-between;font-weight:650;padding-top:.45rem;font-stretch:88%}
+.days span{width:84px;text-align:center;opacity:.78}.days .on{opacity:1;font-weight:900}
+/* ticket */
+.till{background:var(--blue);position:relative;padding:0 clamp(1.1rem,2.6vw,2.4rem) 4rem;color:#fff}
+.slot{height:26px;margin:0 -.7rem;background:#0b1f55;border-radius:0 0 7px 7px;position:relative;z-index:2}
+.ticket{background:#fff;color:#1b2030;padding:1.5rem 1.25rem 0;margin-top:-12px;position:relative;font-stretch:78%;font-variant-numeric:tabular-nums}
+.ticket::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:11px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 11'%3E%3Cpath d='M0 0h16L8 11z' fill='%23fff'/%3E%3C/svg%3E") 0 -.5px/16px 11px repeat-x}
+.ticket header{display:grid;grid-template-columns:minmax(0,1fr);gap:.1rem;padding-bottom:.7rem;border-bottom:2px dashed #1b2030}
+.ticket select{font-weight:900;font-size:1.65rem;font-stretch:70%;line-height:1.1;letter-spacing:-.01em;padding:0 1.6rem 0 0;margin-left:-4px;min-height:44px;max-width:100%;text-overflow:ellipsis;appearance:none;background:linear-gradient(45deg,transparent 50%,currentColor 50%) calc(100% - 13px) 55%/8px 8px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) calc(100% - 5px) 55%/8px 8px no-repeat;justify-self:start}
+.row{height:calc(27px*var(--k));overflow:visible;position:relative}
+.row>div{position:absolute;inset:0 0 auto;height:27px;display:flex;justify-content:space-between;gap:.8rem;align-items:center;font-size:1.16rem;font-weight:560;white-space:nowrap;transform:scaleY(var(--k));transform-origin:50% 0}
+.row .nm{overflow:hidden;text-overflow:ellipsis}
+.row.up{color:var(--red);font-weight:800}.row.up>div{font-weight:800}
+.row.down{color:var(--blue)}
+.rows{padding:.5rem 0}
+.sum{border-top:2px dashed #1b2030;padding:.7rem 0 1.1rem}
+.sum p{display:flex;justify-content:space-between;font-size:1.16rem;font-weight:560}
+.sum .big{font-weight:900;font-stretch:66%;font-size:2.7rem;line-height:1.05;letter-spacing:-.02em;align-items:baseline}
+.verdict{font-size:1.16rem;font-weight:750;line-height:1.25;padding-top:.5rem;text-wrap:pretty}
+.src{font-size:.95rem;line-height:1.35;color:#dfe6fa;margin-top:2.3rem;max-width:44ch}
+@media (max-width:1180px) and (min-width:861px){.rail{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:860px){.shop{display:flex;flex-direction:column}.aisle{display:contents}.shelves{grid-auto-rows:auto}.top{order:1;padding-top:1rem;padding-bottom:1.2rem}.till{order:2;padding-inline:1.1rem;padding-bottom:3rem}.shelves{order:3;margin-top:1.6rem;padding-bottom:9rem}
+ .rail{grid-template-columns:repeat(2,minmax(0,1fr))}.week{order:4;position:sticky;bottom:0;z-index:5;border-top:3px solid var(--blue);padding-top:.35rem;padding-bottom:max(.6rem,env(safe-area-inset-bottom))}.track{height:50px}.cart{width:58px}.days span{width:58px;font-size:.95rem}}
+@media (max-width:480px){.ticket select{font-size:1.38rem}}
+</style>
+</head>
+<body>
+<div class="shop">
+  <div class="aisle">
+    <div class="top"><h1 data-t="h"></h1><div class="lang" role="group" aria-label="Idioma / Language"><button data-l="es" title="Español">ES</button><button data-l="en" title="English">EN</button></div><p class="sub" data-t="p"></p></div>
+    <div class="shelves" id="shelves"></div>
+    <div class="week"><div class="track"><svg class="cart" id="cart" viewBox="0 0 84 66" aria-hidden="true"><path d="M3 7h10l10 36h44" fill="none" stroke="#d4142a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 15h62l-9 24H24z" fill="#ffd60a" stroke="#14307a" stroke-width="3.5" stroke-linejoin="round"/><path d="M31 15l4 24M45 15l1 24M61 15l-3 24M20 27h54" stroke="#14307a" stroke-width="2.4"/><g fill="#14307a"><circle cx="30" cy="57" r="7"/><circle cx="62" cy="57" r="7"/></g></svg><input type="range" id="day" min="0" step="1"></div><div class="days" id="days"></div></div>
+  </div>
+  <aside class="till"><div class="slot"></div>
+    <div class="ticket" id="ticket"><header><select id="store"></select><p id="when"></p></header><div class="rows" id="rows"></div>
+      <div class="sum"><p><span data-t="before"></span><span id="t0"></span></p><p class="big"><span data-t="total"></span><span id="t1"></span></p><p class="verdict" id="verdict" role="status"></p></div></div>
+    <p class="src" data-t="src"></p></aside>
+</div>
+<script src="vendor/anime.umd.min.js"></script><script src="week.js"></script>
+<script>
+const D=window.WEEK,ND=D.days.length,Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches||Q.has('still');
+const T={es:{h:'¿Cuánto se estiró tu changuito?',p:'Cargá tu compra y empujá el changuito por la semana. Cada renglón del ticket se estira según lo que aumentó.',before:'El primer día',total:'Hoy pagás',src:'Precios que cada supermercado informa al Estado (SEPA, datos abiertos). Un renglón con 1 % de aumento mide un 25 % más.',day:'Día de la semana',from:(a,b)=>`Del ${parseInt(a)} al ${b}`,same:'Esta compra cuesta lo mismo que el primer día.',up:(p,m)=>`Tu compra subió ${p}. Son ${m} más por lo mismo.`,down:(p,m)=>`Tu compra bajó ${p}. Son ${m} menos.`,none:'El changuito está vacío. Tocá un cartel para cargarlo.',per:{kg:'por kilo',l:'por litro'}},
+ en:{h:'How far did your cart stretch?',p:'Fill your cart and push it through the week. Each line of the receipt stretches with its price increase.',before:'On the first day',total:'You now pay',src:'Prices each supermarket reports to the Argentine government (SEPA, open data). A line that rose 1% is printed 25% taller.',day:'Day of the week',from:(a,b)=>`From ${a} to ${b}`,same:'This cart costs the same as on the first day.',up:(p,m)=>`Your cart went up ${p}. That is ${m} more for the same things.`,down:(p,m)=>`Your cart went down ${p}. That is ${m} less.`,none:'Your cart is empty. Tap a price card to fill it.',per:{kg:'per kilo',l:'per litre'}}};
+let L=Q.get('l')||'es',st=+(Q.get('s')||0),day=Q.has('d')?+Q.get('d'):0,off=new Set(),K={};
+const loc=()=>L==='es'?'es-AR':'en-US',money=v=>'$'+(L==='es'?'\u202f':'')+Math.round(v).toLocaleString(loc()),pct=v=>Math.abs(v*100).toLocaleString(loc(),{maximumFractionDigits:1})+(L==='es'?'\u00a0%':'%');
+const tidy=n=>n.replace(/ (g|kg|l)$/,'\u00a0$1');
+const date=(d,o)=>new Date(d+'T12:00:00').toLocaleDateString(loc(),o);
+const S=()=>D.stores[st],items=()=>D.items.filter(i=>S().prices[i.ean]),cart=()=>items().filter(i=>!off.has(i.ean));
+/* EAN-13, drawn from the real code of each product. */
+function bars(e){const Lc=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'][+e[0]];
+ const inv=s=>[...s].map(c=>c==='1'?'0':'1').join(''),rev=s=>[...s].reverse().join('');let b='101';for(let i=1;i<7;i++)b+=P[i-1]==='L'?Lc[e[i]]:rev(inv(Lc[e[i]]));b+='01010';for(let i=7;i<13;i++)b+=inv(Lc[e[i]]);b+='101';
+ let d='';[...b].forEach((c,i)=>{if(c==='1')d+=`M${i} 0h1v20h-1z`});return `<svg viewBox="0 0 95 20" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`}
+const ratio=e=>{const p=S().prices[e];return p[day]/p[0]-1},stretch=r=>Math.max(.45,1+r*25);
+function shelves(){const it=items(),half=Math.ceil(it.length/2),t=T[L];$('shelves').innerHTML=[it.slice(0,half),it.slice(half)].map(r=>`<div class="rail">${r.map(i=>{const w=`${money(S().prices[i.ean][day]/i.net)} ${t.per[i.kind]}`;return `<button class="card" data-e="${i.ean}" aria-pressed="${!off.has(i.ean)}"><span class="n">${tidy(i[L])}</span><span class="p">${money(S().prices[i.ean][day])}</span><span class="u">${w}</span>${bars(i.ean)}</button>`}).join('')}</div>`).join('');
+ document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const e=b.dataset.e;off.has(e)?off.delete(e):off.add(e);b.setAttribute('aria-pressed',!off.has(e));ticket(true)})}
+function ticket(anim){const t=T[L],c=cart();$('rows').innerHTML=c.map(i=>{const r=ratio(i.ean);return `<div class="row ${r>0?'up':r<0?'down':''}" data-e="${i.ean}" style="--k:${K[i.ean]??1}"><div><span class="nm">${i[L]}</span><span>${money(S().prices[i.ean][day])}</span></div></div>`}).join('');
+ const a=c.reduce((s,i)=>s+S().prices[i.ean][0],0),b=c.reduce((s,i)=>s+S().prices[i.ean][day],0),v=a?b/a-1:0;$('t0').textContent=money(a);$('t1').textContent=money(b);
+ $('verdict').textContent=!c.length?t.none:b===a?t.same:b>a?t.up(pct(v),money(b-a)):t.down(pct(v),money(a-b));$('verdict').style.color=b>a?'var(--red)':'';
+ const o={day:'numeric',month:'long'};$('when').textContent=day?t.from(date(D.days[0],o),date(D.days[day],o)):date(D.days[0],{weekday:'long',...o});
+ document.querySelectorAll('.row').forEach((el,n)=>{const e=el.dataset.e,to=stretch(ratio(e)),from=K[e]??1;K[e]=to;if(!anim||calm||from===to){el.style.setProperty('--k',to);return}
+  const o={k:from};anime.animate(o,{k:to,duration:900,delay:n*14,ease:anime.spring?anime.spring({bounce:.42,duration:620}):'outElastic(1,.6)',onUpdate:()=>el.style.setProperty('--k',o.k)})})}
+function week(){const i=$('day');i.max=ND-1;i.value=day;i.setAttribute('aria-label',T[L].day);i.setAttribute('aria-valuetext',date(D.days[day],{weekday:'long',day:'numeric',month:'long'}));$('days').innerHTML=D.days.map((d,k)=>`<span class="${k===day?'on':''}">${date(d,{weekday:'short'}).replace('.','')} ${+d.slice(8)}</span>`).join('');
+ const x=`calc((100% - ${innerWidth<=860?58:84}px)*${ND>1?day/(ND-1):0})`;$('cart').style.left=x;$('cart').style.transition=calm?'none':'left .38s cubic-bezier(.3,1.3,.5,1)'}
+function prices(){document.querySelectorAll('.card').forEach(b=>{const e=b.dataset.e,p=b.querySelector('.p'),v=S().prices[e][day],n=money(v),it=D.items.find(i=>i.ean===e);if(p.textContent!==n){p.textContent=n;b.querySelector('.u').textContent=`${money(v/it.net)} ${T[L].per[it.kind]}`;if(!calm)anime.animate(b,{rotateX:[-88,0],duration:380,ease:'out(3)'})}})}
+function all(){document.documentElement.lang=L;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[L][e.dataset.t]);document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));$('store').innerHTML=D.stores.map((s,i)=>`<option value="${i}" ${i===st?'selected':''}>${s.name}, ${s.place.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace('Capital Federal','CABA')}</option>`).join('');$('store').setAttribute('aria-label',L==='es'?'Supermercado':'Supermarket');shelves();week();ticket(false)}
+$('day').oninput=e=>{day=+e.target.value;week();prices();ticket(true)};$('store').onchange=e=>{st=+e.target.value;K={};all()};
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{L=b.dataset.l;all()});addEventListener('resize',week);
+all();window.READY=1;
+/* On arrival the week plays once, so the stretch explains itself. */
+if(!calm&&!Q.has('d'))document.fonts.ready.then(()=>{let k=0;const go=()=>{if(k>=ND-1||$('day').matches(':active'))return;k++;day=k;week();prices();ticket(true);setTimeout(go,420)};setTimeout(go,700)});
+</script>
+</body>
+</html>

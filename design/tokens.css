@@ -1,0 +1,8 @@
+/* The Argentine supermarket shelf: yellow offer cards, blue rail, red price, thermal paper. */
+:root {
+  --offer: #ffd60a;
+  --blue: #14307a;
+  --red: #d4142a; /* on yellow only at large sizes: contrast is 3.8 */
+  --paper: #f4f6f8;
+  --face: "Archivo", system-ui, sans-serif;
+}
