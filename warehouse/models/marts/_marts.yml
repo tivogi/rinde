@@ -4,3 +4,18 @@ models:
     description: Who reported each day, how much, and whether their prices are alive.
     data_tests:
       - unique_together: { columns: [day, banner] }
+  - name: mart_snapshots
+    description: The day that stands for each month in each shop.
+    data_tests:
+      - unique_together: { columns: [month, banner] }
+  - name: mart_ticket
+    description: Price of each product of the catalogue in each shop and region, once a month.
+    data_tests:
+      - unique_together: { columns: [month, region, banner, code] }
+    columns:
+      - name: regular
+        data_tests: [not_null, positive]
+  - name: mart_branch_ticket
+    description: The same products in every branch on the last day.
+    data_tests:
+      - unique_together: { columns: [branch, code] }

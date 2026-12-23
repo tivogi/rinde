@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Branches on the map",
+  "description": "Each branch is [shop, town, region, latitude, longitude, address]. Its prices are in branches.bin: unsigned 16-bit integers, little endian, branches by products, first the shelf and then the promotions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "shops",
+    "towns",
+    "regions",
+    "branches",
+    "misplaced"
+  ],
+  "properties": {
+    "shops": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "towns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "branches": {
+      "type": "array",
+      "minItems": 1000,
+      "items": {
+        "type": "array",
+        "minItems": 6,
+        "maxItems": 6,
+        "prefixItems": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number",
+            "minimum": -56,
+            "maximum": -21
+          },
+          {
+            "type": "number",
+            "minimum": -74,
+            "maximum": -53
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "misplaced": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Branches whose coordinates are outside the country. They are not drawn."
+    }
+  }
+}

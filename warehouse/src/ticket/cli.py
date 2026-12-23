@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from ticket import evaluate, official, report
+from ticket import evaluate, export, official, outline, report
 
 HERE = Path(__file__).resolve().parents[2]
 ROOT = HERE.parent
@@ -26,10 +26,20 @@ def main() -> None:
     commands.add_parser("evaluate", help="compare with INDEC and write the report")
     commands.add_parser("report", help="write the report again from the saved numbers")
     commands.add_parser("forecast", help="save the estimate of the month INDEC has not published")
+    commands.add_parser("export", help="write the files of the page")
+    commands.add_parser("outline", help="download the outline of the country for the map")
     chosen = parser.parse_args()
-    {"official": get_official, "evaluate": run_evaluation, "report": write_report, "forecast": save_forecast}[
-        chosen.command
-    ]()
+    {
+        "official": get_official,
+        "evaluate": run_evaluation,
+        "report": write_report,
+        "forecast": save_forecast,
+        "export": write_page,
+        "outline": lambda: outline.write(
+            ROOT / "data" / "natural-earth" / "provinces.geojson",
+            ROOT / "web" / "public" / "data" / "outline.json",
+        ),
+    }[chosen.command]()
 
 
 def get_official() -> None:
@@ -74,6 +84,17 @@ def save_forecast() -> None:
             ],
         }
         path.write_text(json.dumps(content, indent=1) + "\n", "utf-8", newline="\n")
+
+
+def write_page() -> None:
+    numbers = json.loads(NUMBERS.read_text("utf-8"))
+    export.export(
+        DATABASE,
+        numbers,
+        ROOT / "data" / "georef" / "localidades.csv",
+        ROOT / "contracts",
+        ROOT / "web" / "public" / "data",
+    )
 
 
 def _table(path: Path) -> list[dict[str, str]]:

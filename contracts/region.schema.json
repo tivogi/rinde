@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shops of a region",
+  "description": "Prices by shop, month and product, in the order of the catalogue. Null means that the shop did not list it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "region",
+    "shops"
+  ],
+  "properties": {
+    "region": {
+      "type": "string",
+      "minLength": 1
+    },
+    "shops": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "branches",
+          "days",
+          "regular",
+          "promo"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "branches": {
+            "type": "integer",
+            "minimum": 3
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "regular": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 10
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "promo": {
+            "type": "array",
+            "description": "Only the products whose price for one unit is lower that day.",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 10
+              },
+              "propertyNames": {
+                "pattern": "^\\d+$"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

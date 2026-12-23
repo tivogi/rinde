@@ -17,3 +17,7 @@ models:
     staging: { +materialized: view }
     intermediate: { +materialized: table }
     marts: { +materialized: table }
+seeds:
+  ticket:
+    catalogue: { +delimiter: ",", +column_types: { code: varchar, in_the_basket: integer } }
+    shops: { +delimiter: "," }
