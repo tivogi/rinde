@@ -1,12 +1,13 @@
 [project]
 name = "collector"
-version = "0.1.0"
+version = "0.2.0"
 description = "Archives Argentina's daily supermarket prices before they are overwritten"
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.4",
     "truststore>=0.10.5",
     "tzdata",
+    "zstandard>=0.23",
 ]
 
 [dependency-groups]
@@ -23,4 +24,4 @@ packages = ["src/collector"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 100
+line-length = 110

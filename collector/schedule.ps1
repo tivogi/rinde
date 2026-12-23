@@ -1,6 +1,6 @@
 # Registers the daily run for the current user. Remove it with: .\schedule.ps1 -Remove
 param([switch]$Remove)
-$name = 'Changuito price collector'
+$name = 'Ticket Largo price collector'
 if ($Remove) { Unregister-ScheduledTask -TaskName $name -Confirm:$false; return }
 $python = Join-Path $PSScriptRoot '.venv\Scripts\pythonw.exe'
 if (-not (Test-Path $python)) { throw 'Run "uv sync" in this folder first.' }

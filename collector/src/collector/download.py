@@ -1,4 +1,7 @@
-"""Network access. Resumes interrupted downloads and only accepts the published size."""
+"""Network access. Only accepts complete files, and resumes where the server allows it.
+
+The Ministry's server answers a request to resume with the whole file, so there it starts again.
+"""
 
 import json
 import ssl
@@ -9,7 +12,7 @@ from pathlib import Path
 
 import truststore
 
-AGENT = {"User-Agent": "changuito-collector/0.1"}
+AGENT = {"User-Agent": "ticket-largo-collector/0.2"}
 # Windows installs root certificates on demand and Python only sees the installed ones, so the
 # operating system does the verification.
 TLS = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -38,16 +41,27 @@ def fetch_json(url: str) -> dict:
     return with_retries(read)
 
 
-def fetch(url: str, size: int, target: Path) -> None:
+def fetch_text(url: str) -> str:
+    def read() -> str:
+        with _open(url) as response:
+            return response.read().decode("utf-8")
+
+    return with_retries(read)
+
+
+def fetch(url: str, size: int | None, target: Path) -> None:
     with_retries(lambda: _fetch_once(url, size, target))
 
 
-def _open(url: str, headers: dict[str, str] | None = None):
-    request = urllib.request.Request(url, headers=AGENT | (headers or {}))
+def _open(url: str, headers: dict[str, str] | None = None, method: str = "GET"):
+    request = urllib.request.Request(url, headers=AGENT | (headers or {}), method=method)
     return urllib.request.urlopen(request, timeout=60, context=TLS)
 
 
-def _fetch_once(url: str, size: int, target: Path) -> None:
+def _fetch_once(url: str, size: int | None, target: Path) -> None:
+    if size is None:
+        with _open(url, method="HEAD") as r:
+            size = int(r.headers["Content-Length"])
     if target.exists() and target.stat().st_size == size:
         return
     target.parent.mkdir(parents=True, exist_ok=True)
