@@ -70,3 +70,23 @@ def test_too_few_products_give_no_number():
     panel = shelf(products=index.FEW - 1)
     assert np.isnan(movement(panel, equal_weights(panel), 3))
     assert np.isnan(matched(panel, equal_weights(panel), 3))
+
+
+def test_chained_index_does_not_drift_when_products_leave_and_come_back():
+    rng = np.random.default_rng(3)
+    rise = np.cumsum(np.full(30, 0.02))
+    price = rng.normal(7, 1, (400, 1)) + rise + rng.normal(0, 0.01, (400, 30))
+    price[rng.random(price.shape) < 0.4] = np.nan
+    panel = Panel(price, np.zeros(400, int), np.arange(400), np.full(400, 10))
+    found = index.chained(panel, index.tag_weights(panel))
+    assert np.abs(found - (rise - rise[0])).max() < 0.005
+
+
+def test_a_published_month_never_changes_when_new_months_arrive():
+    rng = np.random.default_rng(4)
+    price = rng.normal(7, 1, (60, 1)) + rng.normal(0, 0.05, (60, 25)).cumsum(1)
+    whole = Panel(price, np.zeros(60, int), np.arange(60), np.full(60, 3))
+    short = Panel(price[:, :20], whole.retailer, whole.product, whole.branches)
+    assert np.allclose(
+        index.chained(whole, index.tag_weights(whole))[:20], index.chained(short, index.tag_weights(short))
+    )

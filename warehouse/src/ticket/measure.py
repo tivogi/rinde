@@ -8,12 +8,22 @@ import numpy as np
 import polars as pl
 
 from ticket import index
-from ticket.index import Panel, branch_weights, equal_weights, matched, movement, resample
+from ticket.index import (
+    Panel,
+    branch_weights,
+    chained,
+    equal_weights,
+    matched,
+    movement,
+    resample,
+    tag_weights,
+)
 from ticket.official import FOOD, PACKAGED, REGIONS, Official
 
 ENOUGH_BRANCHES = 5
 DRAWS = 200
 SERIES = ("regular", "with_promo", "early", "by_branches", "matched", "with_doubtful")
+SECOND = ("second", "second_early", "second_with_promo")
 
 
 @dataclass(frozen=True)
@@ -90,6 +100,38 @@ def _changes(shelf: Shelf) -> dict[str, np.ndarray]:
         for d, weight in enumerate(drawn):
             out["draws"][d, m] = movement(trusted, weight, m)
     return out
+
+
+def _second(shelf: Shelf) -> dict[str, np.ndarray]:
+    """The second version: every price tag counts once and the chain does not drift."""
+    months = shelf.panel.price.shape[1]
+    trusted = replace(shelf.panel, price=np.where(shelf.doubtful, np.nan, shelf.panel.price))
+    promo = replace(trusted, price=np.where(shelf.doubtful, np.nan, shelf.with_promo))
+    level = chained(trusted, tag_weights(trusted))
+    out = {"second": _steps(level), "second_with_promo": _steps(chained(promo, tag_weights(promo)))}
+    out["second_draws"] = np.full((DRAWS, months), np.nan)
+    rng = np.random.default_rng(REGIONS.index(shelf.region) * 100 + PACKAGED.index(shelf.food))
+    weight = tag_weights(trusted)
+    for d in range(DRAWS):
+        out["second_draws"][d] = _steps(chained(trusted, resample(trusted, weight, rng)))
+    # What was known on the 15th: the first half of the month over the months already published.
+    out["second_early"] = np.full(months, np.nan)
+    for m in range(1, months):
+        half = trusted.price[:, : m + 1].copy()
+        half[:, m] = np.where(shelf.doubtful[:, m], np.nan, shelf.early[:, m])
+        first = replace(trusted, price=half)
+        out["second_early"][m] = chained(first, tag_weights(first))[m] - level[m - 1]
+    return out
+
+
+def _steps(level: np.ndarray) -> np.ndarray:
+    return np.concatenate([[np.nan], np.diff(level)])
+
+
+def second(shelves: list[Shelf]) -> dict[tuple[str, str], dict[str, np.ndarray]]:
+    with ProcessPoolExecutor(6) as pool:
+        found = pool.map(_second, shelves)
+        return {(s.region, s.food): c for s, c in zip(shelves, found, strict=True)}
 
 
 def changes(shelves: list[Shelf]) -> dict[tuple[str, str], dict[str, np.ndarray]]:

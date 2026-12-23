@@ -9,10 +9,12 @@ from pathlib import Path
 
 import numpy as np
 import truststore
+import xlrd
 from scipy.optimize import nnls
 
 BASE = "https://www.indec.gob.ar/ftp/cuadros/economia/"
 FILES = ("serie_ipc_aperturas.csv", "serie_ipc_divisiones.csv")
+GOODS = "sh_ipc_precios_promedio.xls"
 FOOD = "01"
 PACKAGED = ("01.1.1", "01.1.4", "01.1.5", "01.1.8", "01.2.1", "01.2.2")
 FRESH = ("01.1.2", "01.1.6", "01.1.7")
@@ -33,11 +35,11 @@ class Official:
 def download(folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    for name in FILES:
+    for name, start in (*((f, b"Codigo;") for f in FILES), (GOODS, b"\xd0\xcf\x11\xe0")):
         request = urllib.request.Request(BASE + name, headers={"User-Agent": "ticket-largo/1.0"})
         with urllib.request.urlopen(request, timeout=60, context=context) as answer:
             body = answer.read()
-        if len(body) < SMALLEST or not body.startswith(b"Codigo;"):
+        if len(body) < SMALLEST or not body.startswith(start):
             raise ValueError(f"{name} is not the file it was")
         part = folder / f"{name}.part"
         part.write_bytes(body)
@@ -68,6 +70,52 @@ def load(folder: Path) -> Official:
         dict(zip(REGIONS, weights, strict=True)),
         max(misfit, gap),
     )
+
+
+def goods(folder: Path) -> dict[tuple[str, str], dict[str, float]]:
+    """Average price of each good INDEC shows: (region, name) -> month -> pesos."""
+    book = xlrd.open_workbook(folder / GOODS)
+    out = {}
+    for sheet, first in ((book.sheet_by_name("GBA"), 2), (book.sheet_by_name("Nacional"), 3)):
+        months = _header(sheet, first)
+        for i in range(6, sheet.nrows):
+            name = str(sheet.cell_value(i, first - 2)).strip()
+            region = str(sheet.cell_value(i, 0)).strip() if first == 3 else "GBA"
+            if first == 3 and region not in REGIONS:
+                continue
+            prices = {m: sheet.cell_value(i, j) for j, m in months.items()}
+            prices = {m: p for m, p in prices.items() if isinstance(p, float)}
+            if prices:
+                out[region if first == 3 else "GBA, detailed", name] = prices
+    return out
+
+
+MONTHS = [
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Septiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre",
+]
+
+
+def _header(sheet, first: int) -> dict[int, str]:
+    """Column -> month. The year is written once, over its first month."""
+    out, year = {}, None
+    for j in range(first, sheet.ncols):
+        above, name = sheet.cell_value(2, j), str(sheet.cell_value(3, j)).strip().capitalize()
+        if above != "":
+            year = int(str(above).replace("Año", "").replace("*", "").strip().split(".")[0])
+        if name in MONTHS:
+            out[j] = f"{year}-{MONTHS.index(name) + 1:02d}"
+    return out
 
 
 def weigh(parts: list[np.ndarray], whole: np.ndarray) -> tuple[list[float], float]:

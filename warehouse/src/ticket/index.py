@@ -71,6 +71,36 @@ def movement(panel: Panel, weight: np.ndarray, month: int) -> float:
     return float(found[-1] - found[-2])
 
 
+def chained(panel: Panel, weight: np.ndarray, few: int = FEW) -> np.ndarray:
+    """Logarithm of the index of every month, each one written once and never corrected.
+
+    A new month joins through every month its window shares with what was already published,
+    not only through the last one. That is what stops the chain from drifting.
+    """
+    months = panel.price.shape[1]
+    out = np.full(months, np.nan)
+    for m in range(months):
+        start = max(0, m + 1 - WINDOW)
+        here = ~np.isnan(panel.price[:, m])
+        if here.sum() < few:
+            continue
+        before = np.flatnonzero(~np.isnan(out[start:m]))
+        if not len(before):
+            out[m] = 0.0
+            continue
+        found = levels(panel.price[:, start : m + 1], weight[:, start : m + 1])
+        joined = out[start:m][before] + found[-1] - found[before]
+        joined = joined[~np.isnan(joined)]
+        if len(joined):
+            out[m] = joined.mean()
+    return out
+
+
+def tag_weights(panel: Panel) -> np.ndarray:
+    """Every price tag counts once: a product weighs as many branches as carry it."""
+    return np.where(np.isnan(panel.price), 0.0, panel.branches[:, None].astype(float))
+
+
 def matched(panel: Panel, weight: np.ndarray, month: int) -> float:
     """The plain rival: average change of the products on the shelf in both months (Jevons)."""
     before, now = panel.price[:, month - 1], panel.price[:, month]

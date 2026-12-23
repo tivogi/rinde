@@ -1,0 +1,186 @@
+{
+ "month": "2026-12",
+ "written": "2026-12-23",
+ "packaged_food_percent": 1.5979,
+ "packaged_food_percent_95": [
+  1.4866,
+  1.7382
+ ],
+ "goods_gba": [
+  {
+   "good": "bread",
+   "change_percent": 1.0657,
+   "price": 3435.31
+  },
+  {
+   "good": "sweet_biscuits",
+   "change_percent": 2.7773,
+   "price": 1687.58
+  },
+  {
+   "good": "crackers",
+   "change_percent": 5.5907,
+   "price": 1799.95
+  },
+  {
+   "good": "flour",
+   "change_percent": 1.2792,
+   "price": 1160.17
+  },
+  {
+   "good": "rice",
+   "change_percent": 4.6993,
+   "price": 2183.42
+  },
+  {
+   "good": "pasta",
+   "change_percent": 2.6498,
+   "price": 1879.4
+  },
+  {
+   "good": "sunflower_oil",
+   "change_percent": 0.1896,
+   "price": 7115.65
+  },
+  {
+   "good": "fresh_milk",
+   "change_percent": 2.1176,
+   "price": 2209.44
+  },
+  {
+   "good": "powdered_milk",
+   "change_percent": 0.2584,
+   "price": 14801.62
+  },
+  {
+   "good": "butter",
+   "change_percent": 1.2305,
+   "price": 4879.87
+  },
+  {
+   "good": "yogurt",
+   "change_percent": 2.3257,
+   "price": 2746.28
+  },
+  {
+   "good": "dulce_de_leche",
+   "change_percent": 2.0752,
+   "price": 4247.46
+  },
+  {
+   "good": "eggs",
+   "change_percent": -2.8625,
+   "price": 4028.84
+  },
+  {
+   "good": "canned_tomato",
+   "change_percent": 4.4023,
+   "price": 1658.87
+  },
+  {
+   "good": "canned_peas",
+   "change_percent": 1.3384,
+   "price": 1007.34
+  },
+  {
+   "good": "sugar",
+   "change_percent": 0.1255,
+   "price": 1627.51
+  },
+  {
+   "good": "salt",
+   "change_percent": 1.5178,
+   "price": 1681.98
+  },
+  {
+   "good": "flan",
+   "change_percent": 2.1665,
+   "price": 1417.57
+  },
+  {
+   "good": "cola",
+   "change_percent": 3.1346,
+   "price": 4034.51
+  },
+  {
+   "good": "water",
+   "change_percent": 1.2762,
+   "price": 1887.99
+  },
+  {
+   "good": "beer",
+   "change_percent": 1.97,
+   "price": 4556.81
+  },
+  {
+   "good": "wine",
+   "change_percent": -0.075,
+   "price": 2390.65
+  },
+  {
+   "good": "coffee",
+   "change_percent": 0.2983,
+   "price": 14855.98
+  },
+  {
+   "good": "yerba",
+   "change_percent": 2.7251,
+   "price": 2833.16
+  },
+  {
+   "good": "washing_powder",
+   "change_percent": 3.6035,
+   "price": 3788.61
+  },
+  {
+   "good": "dish_soap",
+   "change_percent": 1.6433,
+   "price": 2375.01
+  },
+  {
+   "good": "laundry_bar",
+   "change_percent": 0.8535,
+   "price": 1648.71
+  },
+  {
+   "good": "bleach",
+   "change_percent": 3.3857,
+   "price": 1525.49
+  },
+  {
+   "good": "cotton",
+   "change_percent": 4.3095,
+   "price": 2067.97
+  },
+  {
+   "good": "shampoo",
+   "change_percent": 1.0191,
+   "price": 7923.37
+  },
+  {
+   "good": "deodorant",
+   "change_percent": -0.5359,
+   "price": 4717.64
+  },
+  {
+   "good": "soap",
+   "change_percent": 0.7381,
+   "price": 1587.71
+  },
+  {
+   "good": "nappies",
+   "change_percent": 0.3532,
+   "price": 4865.15
+  },
+  {
+   "good": "hamburgers",
+   "change_percent": 1.5674,
+   "price": 8796.83
+  },
+  {
+   "good": "sausages",
+   "change_percent": 1.4933,
+   "price": 3058.94
+  }
+ ]
+}
