@@ -81,7 +81,7 @@ def forecast(found, official: Official, months: list[str], i: int, draws: np.nda
 
 
 def describe(con: duckdb.DuckDBPyConnection) -> dict:
-    days, prices = con.sql("select count(distinct day), sum(prices) from mart_coverage").fetchone()
+    days, prices = con.sql("select count(distinct day), sum(prices) from mart_coverage").fetchall()[0]
     return {"days": days, "prices": int(prices)}
 
 

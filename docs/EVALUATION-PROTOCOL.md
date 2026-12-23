@@ -49,3 +49,37 @@ If the headline is not better than repeating last month, the report will say so 
 - December 2026 is not over and has no official figure yet. Its estimate is published as a forecast, to be checked when INDEC publishes.
 - The rows of the panel are products in a banner and region, and "at least five branches" is counted for the retailer in that region and month.
 - The class of a product comes from the rule that matches earliest in its description, because the first word says what a thing is: "ravioles de ricota" are pasta. Retailers whose words no rule knows do not vote. The first version was read on a sample, its repeated mistakes were corrected, and the final accuracy comes from **a new sample drawn after the last change: 282 of 300 right (94%)**, and 129 of the 134 sold by more than one retailer. The 300 verdicts are in `warehouse/checks/class_sample.csv`.
+
+---
+
+# Second round, written after the first result
+
+## What the first round said
+
+It ran once, on commit `021e483`, over 23 changes between October 2024 and November 2026.
+
+- **The index loses to the simplest rival.** It misses the official monthly change by 0.45 points on average (0.27 to 0.67). Repeating last month's official figure misses by 0.26.
+- **The correlation of 0.94 comes from one point**, the four-month change of July 2026. Without it, it is 0.10. The report must never quote the first number alone.
+- Chaining loses increases: the index adds up to 53% and INDEC to 64%. The same products compared directly between September 2024 and November 2026 rose about 60% to 63% in the large chains.
+- Oils are the worst class: 44% against 89%. Every barcode counted the same, and there are four times more barcodes of olive oil (up 30%) than of sunflower oil (up 134%).
+
+## What changes, and what that costs
+
+A **second version** of the index is defined here, before computing it:
+
+- **Weights.** Every price tag counts once: a product weighs as many branches as carry it. What more shops keep on the shelf is bought more, and it is the closest thing to sales that is public.
+- **Chaining.** Mean splice: the new month is linked through every month that two consecutive windows share, instead of only the last one.
+
+These two choices were made after seeing the errors of these same months. So **its error over them is not a clean test and will be labelled as such**. The clean test is every month from December 2026 on. The estimate of each month is committed before INDEC publishes it.
+
+## A harder question: one product at a time
+
+This is what the application shows: the price of the oil and of the yerba, not an average of all food. INDEC also publishes the average price of selected goods, with their size. That file had not been used. While checking its format I saw the prices of September to November 2026 of the GBA sheet, and no price of ours next to them.
+
+- **Goods.** Every good in the GBA sheet that is sold packaged, and the ones in the regional sheet for the six regions. Each one is a rule on the description and a range of sizes, in `warehouse/seeds/goods.csv`. The rules are read against the products they pick, never against the official price.
+- **Our price.** The median over every price tag of the region in the month, brought to the size of INDEC.
+- **Our change.** The same time-product dummy, on the products of that good, with every price tag counting once.
+- **Measure of the level.** The median gap between our price and the official one, in percent.
+- **Measure of the change, and headline of this round.** The mean miss of the three-month change of each good in GBA, in percentage points. Two rivals that need no shelf data: every good rises like all packaged food did, and every good repeats its previous three-month change.
+- Also: the same for one month and for twelve, the correlation after taking away what all goods share in each month, and the same for the six regions.
+- Intervals from resampling goods, because the months of one good are not independent.
