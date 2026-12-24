@@ -125,7 +125,7 @@
           "line": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 17
+            "maxLength": 14
           },
           "start": {
             "type": "integer",

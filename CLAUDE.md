@@ -1,33 +1,39 @@
-# Changuito
+# Ticket Largo
 
-How much did your own shopping go up? A receipt whose lines stretch with each price rise, built on Argentina's official daily supermarket prices.
+The same groceries in every Argentine supermarket, each receipt as long as its price, built on the prices that chains report to the government every day.
 
-Read `docs/ARCHITECTURE.md` before changing data or models, and `docs/DESIGN.md` before changing anything visible. Decisions live in `docs/adr/`.
+Read `docs/ARCHITECTURE.md` before changing data or models, and `docs/DESIGN.md` before changing anything visible. Decisions live in `docs/adr/`. When something breaks, `docs/RUNBOOK.md`.
 
 ## Commands
 
 ```
-cd collector
-uv sync
-uv run pytest
-uv run ruff check . && uv run ruff format --check .
-uv run python -m collector            # archives every missing day, safe to repeat
-powershell -ExecutionPolicy Bypass -File schedule.ps1           # Windows, daily at 19:00
-powershell -ExecutionPolicy Bypass -File schedule.ps1 -Remove   # removes it
+cd collector && uv run pytest
+uv run python -m collector                    # archives every missing day, safe to repeat
+
+cd warehouse && uv run pytest
+uv run dbt build --profiles-dir .             # models and data tests
+uv run ticket official                        # what INDEC publishes
+uv run ticket evaluate                        # five minutes; writes docs/EVALUATION.md
+uv run ticket export                          # the files of the page, checked before replacing the old ones
+uv run --group orchestrate dagster dev -m ticket.orchestrate
+
+cd web && npm ci && npm test && npm run build
+npm run e2e                                   # needs CHROMIUM=path to a Chromium
 ```
 
 ## Rules
 
 1. `data/raw` is never edited or deleted by code. The source is overwritten every week, so a lost day cannot be recovered.
-2. A gap is shown as a gap. Never fill, interpolate or carry a price to another day.
-3. Compare the same product in the same branch on both dates. A change in what is on the shelf is not inflation.
-4. Unit prices are computed from net content. The unit price that shops report is not comparable: it comes in at least five formats.
-5. It is not the official index, and the site says so next to the number.
-6. The site reads small JSON files that follow `contracts/`. It never sees the raw data.
-7. One motion engine: `anime.js`. New movement must show data or answer an action.
+2. Models never fill a gap. The page may show a shop's last known price, always marked.
+3. A receipt compares the same bar codes in the same quantities, on both dates and in every shop.
+4. The rules in `docs/EVALUATION-PROTOCOL.md` were written before the results. A change is added at the end, with its reason and what it costs.
+5. No price index on the page. It is not the official one, and it loses to a simple rival.
+6. The page reads only files that follow `contracts/`.
+7. Red means that a price rose, and nothing else.
+8. Numbers in the documents come from `docs/evaluation.json` or from a command written next to them.
 
 ## Done means
 
-Tests, lint and data tests pass; running twice changes nothing; the numbers on screen were checked by hand against the raw file for one product.
+Tests, lint, types and data tests pass; running twice changes nothing; the page was looked at in 390, 768 and 1440 pixels, in both languages.
 
 `.claude/skills` holds guidance copied from ECC (see `.claude/THIRD_PARTY.md`). These rules win if they disagree.

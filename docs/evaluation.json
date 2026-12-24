@@ -1,6 +1,6 @@
 {
  "days": 107,
- "prices": 1312173947,
+ "prices": 1306920333,
  "official_until": "2026-11",
  "official_misfit_percent": 0.5253,
  "packaged_share_of_food": 0.5213,
@@ -9,12 +9,12 @@
    "median_gap": 4.4842,
    "within_10_percent": 25,
    "of": 35,
-   "bias": 0.5681,
+   "bias": 0.4533,
    "goods": [
     {
      "good": "bread",
      "region": "GBA",
-     "gap": -0.338
+     "gap": -0.667
     },
     {
      "good": "sweet_biscuits",
@@ -69,7 +69,7 @@
     {
      "good": "dulce_de_leche",
      "region": "GBA",
-     "gap": 1.2593
+     "gap": 1.3572
     },
     {
      "good": "eggs",
@@ -84,22 +84,22 @@
     {
      "good": "canned_peas",
      "region": "GBA",
-     "gap": -11.5652
+     "gap": -12.2751
     },
     {
      "good": "sugar",
      "region": "GBA",
-     "gap": -2.7482
+     "gap": -2.8589
     },
     {
      "good": "salt",
      "region": "GBA",
-     "gap": 0.5681
+     "gap": 0.4957
     },
     {
      "good": "flan",
      "region": "GBA",
-     "gap": 0.6374
+     "gap": 0.4533
     },
     {
      "good": "cola",
@@ -109,17 +109,17 @@
     {
      "good": "water",
      "region": "GBA",
-     "gap": 31.2075
+     "gap": 31.6033
     },
     {
      "good": "beer",
      "region": "GBA",
-     "gap": 8.27
+     "gap": 7.6591
     },
     {
      "good": "wine",
      "region": "GBA",
-     "gap": 7.9711
+     "gap": 7.9353
     },
     {
      "good": "coffee",
@@ -169,12 +169,12 @@
     {
      "good": "soap",
      "region": "GBA",
-     "gap": 5.8496
+     "gap": 5.9178
     },
     {
      "good": "nappies",
      "region": "GBA",
-     "gap": 40.2772
+     "gap": 40.4771
     },
     {
      "good": "hamburgers",
@@ -195,14 +195,14 @@
      "goods": 35,
      "by": {
       "ours": {
-       "mean_miss": 1.6664,
+       "mean_miss": 1.6707,
        "mean_miss_95": [
-        1.4981,
-        1.8424
+        1.5007,
+        1.8475
        ],
        "worse_than_ours_95": null,
-       "correlation": 0.4997,
-       "correlation_apart_from_the_common_rise": 0.5065
+       "correlation": 0.4977,
+       "correlation_apart_from_the_common_rise": 0.5046
       },
       "everything_rises_alike": {
        "mean_miss": 1.5971,
@@ -211,8 +211,8 @@
         1.7508
        ],
        "worse_than_ours_95": [
-        -0.2215,
-        0.0779
+        -0.2284,
+        0.0745
        ],
        "correlation": 0.1106,
        "correlation_apart_from_the_common_rise": null
@@ -224,8 +224,8 @@
         2.2327
        ],
        "worse_than_ours_95": [
-        0.2,
-        0.5572
+        0.1933,
+        0.5534
        ],
        "correlation": 0.2271,
        "correlation_apart_from_the_common_rise": 0.2288
@@ -237,14 +237,14 @@
      "goods": 35,
      "by": {
       "ours": {
-       "mean_miss": 2.5556,
+       "mean_miss": 2.5627,
        "mean_miss_95": [
-        2.2732,
-        2.845
+        2.2793,
+        2.8523
        ],
        "worse_than_ours_95": null,
-       "correlation": 0.7497,
-       "correlation_apart_from_the_common_rise": 0.762
+       "correlation": 0.7485,
+       "correlation_apart_from_the_common_rise": 0.7608
       },
       "everything_rises_alike": {
        "mean_miss": 3.3546,
@@ -253,8 +253,8 @@
         4.0359
        ],
        "worse_than_ours_95": [
-        0.2748,
-        1.4024
+        0.2696,
+        1.3914
        ],
        "correlation": 0.0801,
        "correlation_apart_from_the_common_rise": null
@@ -266,8 +266,8 @@
         4.4801
        ],
        "worse_than_ours_95": [
-        0.8683,
-        1.8247
+        0.8625,
+        1.8178
        ],
        "correlation": 0.3751,
        "correlation_apart_from_the_common_rise": 0.3932
@@ -279,14 +279,14 @@
      "goods": 35,
      "by": {
       "ours": {
-       "mean_miss": 4.8177,
+       "mean_miss": 4.8453,
        "mean_miss_95": [
-        3.7805,
-        5.9712
+        3.8036,
+        6.0052
        ],
        "worse_than_ours_95": null,
-       "correlation": 0.8436,
-       "correlation_apart_from_the_common_rise": 0.8445
+       "correlation": 0.8423,
+       "correlation_apart_from_the_common_rise": 0.8432
       },
       "everything_rises_alike": {
        "mean_miss": 9.3012,
@@ -295,8 +295,8 @@
         11.4784
        ],
        "worse_than_ours_95": [
-        2.4062,
-        6.6211
+        2.3866,
+        6.5902
        ],
        "correlation": 0.0212,
        "correlation_apart_from_the_common_rise": null
@@ -308,8 +308,8 @@
         16.4037
        ],
        "worse_than_ours_95": [
-        4.0956,
-        11.4673
+        4.0701,
+        11.4294
        ],
        "correlation": 0.3003,
        "correlation_apart_from_the_common_rise": 0.3005
@@ -449,182 +449,182 @@
   "whole_period": {
    "since": "2024-09",
    "until": "2026-11",
-   "mean_miss": 7.4346,
-   "correlation": 0.9473,
+   "mean_miss": 7.4498,
+   "correlation": 0.9471,
    "goods": [
     {
      "good": "bread",
-     "ours": 48.08,
+     "ours": 48.0875,
      "official": 32.5192
     },
     {
      "good": "sweet_biscuits",
-     "ours": 60.0164,
+     "ours": 59.8889,
      "official": 64.3015
     },
     {
      "good": "crackers",
-     "ours": 49.6446,
+     "ours": 49.49,
      "official": 57.2773
     },
     {
      "good": "flour",
-     "ours": 45.5517,
+     "ours": 45.4606,
      "official": 38.1443
     },
     {
      "good": "rice",
-     "ours": -3.4769,
+     "ours": -3.3181,
      "official": -7.8064
     },
     {
      "good": "pasta",
-     "ours": 41.1173,
+     "ours": 41.3462,
      "official": 31.3191
     },
     {
      "good": "sunflower_oil",
-     "ours": 135.0928,
+     "ours": 135.0827,
      "official": 134.7588
     },
     {
      "good": "fresh_milk",
-     "ours": 55.844,
+     "ours": 55.8803,
      "official": 59.3123
     },
     {
      "good": "powdered_milk",
-     "ours": 49.8662,
+     "ours": 49.9559,
      "official": 59.0379
     },
     {
      "good": "butter",
-     "ours": 55.9455,
+     "ours": 55.9135,
      "official": 50.0247
     },
     {
      "good": "yogurt",
-     "ours": 79.0646,
+     "ours": 79.0534,
      "official": 56.1982
     },
     {
      "good": "dulce_de_leche",
-     "ours": 57.935,
+     "ours": 57.7858,
      "official": 58.4732
     },
     {
      "good": "eggs",
-     "ours": 48.0762,
+     "ours": 48.076,
      "official": 45.6296
     },
     {
      "good": "canned_tomato",
-     "ours": 27.318,
+     "ours": 27.0845,
      "official": 42.2603
     },
     {
      "good": "canned_peas",
-     "ours": 32.9751,
+     "ours": 32.9556,
      "official": 34.7778
     },
     {
      "good": "sugar",
-     "ours": 35.4806,
+     "ours": 35.5927,
      "official": 46.4704
     },
     {
      "good": "salt",
-     "ours": 41.8356,
+     "ours": 41.7165,
      "official": 44.342
     },
     {
      "good": "flan",
-     "ours": 81.9558,
+     "ours": 81.8956,
      "official": 70.4935
     },
     {
      "good": "cola",
-     "ours": 109.8241,
+     "ours": 109.654,
      "official": 87.7224
     },
     {
      "good": "water",
-     "ours": 79.4469,
+     "ours": 79.281,
      "official": 76.2437
     },
     {
      "good": "beer",
-     "ours": 80.946,
+     "ours": 80.9158,
      "official": 71.591
     },
     {
      "good": "wine",
-     "ours": 13.5091,
+     "ours": 13.5802,
      "official": 12.7255
     },
     {
      "good": "coffee",
-     "ours": 108.0541,
+     "ours": 108.0393,
      "official": 111.4437
     },
     {
      "good": "yerba",
-     "ours": 28.3286,
+     "ours": 28.3101,
      "official": 25.6006
     },
     {
      "good": "washing_powder",
-     "ours": 68.3199,
+     "ours": 68.1802,
      "official": 82.3042
     },
     {
      "good": "dish_soap",
-     "ours": 66.8558,
+     "ours": 66.868,
      "official": 54.7526
     },
     {
      "good": "laundry_bar",
-     "ours": 60.6517,
+     "ours": 60.693,
      "official": 66.9826
     },
     {
      "good": "bleach",
-     "ours": 45.1539,
+     "ours": 45.1712,
      "official": 40.1503
     },
     {
      "good": "cotton",
-     "ours": 52.0672,
+     "ours": 52.2282,
      "official": 49.0736
     },
     {
      "good": "shampoo",
-     "ours": 67.0001,
+     "ours": 66.9496,
      "official": 66.8782
     },
     {
      "good": "deodorant",
-     "ours": 70.3013,
+     "ours": 70.2418,
      "official": 86.9407
     },
     {
      "good": "soap",
-     "ours": 71.5666,
+     "ours": 71.671,
      "official": 88.1325
     },
     {
      "good": "nappies",
-     "ours": 32.7973,
+     "ours": 32.6665,
      "official": 31.3089
     },
     {
      "good": "hamburgers",
-     "ours": 134.8219,
+     "ours": 134.7847,
      "official": 127.82
     },
     {
      "good": "sausages",
-     "ours": 87.8546,
+     "ours": 87.8033,
      "official": 88.8072
     }
    ]
@@ -634,245 +634,245 @@
     "month": "2026-12",
     "good": "bread",
     "price": 4323.913,
-    "change": 1.0657,
+    "change": 1.0695,
     "last_official": 3399.09
    },
    {
     "month": "2026-12",
     "good": "sweet_biscuits",
-    "price": 1954.1667,
-    "change": 2.7773,
+    "price": 1954.0109,
+    "change": 2.7672,
     "last_official": 1641.98
    },
    {
     "month": "2026-12",
     "good": "crackers",
     "price": 1910.1899,
-    "change": 5.5907,
+    "change": 5.6122,
     "last_official": 1704.65
    },
    {
     "month": "2026-12",
     "good": "flour",
     "price": 1110.5154,
-    "change": 1.2792,
+    "change": 1.3221,
     "last_official": 1145.52
    },
    {
     "month": "2026-12",
     "good": "rice",
     "price": 2240.0,
-    "change": 4.6993,
+    "change": 4.7383,
     "last_official": 2085.42
    },
    {
     "month": "2026-12",
     "good": "pasta",
     "price": 2200.0,
-    "change": 2.6498,
+    "change": 2.5366,
     "last_official": 1830.89
    },
    {
     "month": "2026-12",
     "good": "sunflower_oil",
     "price": 6985.0,
-    "change": 0.1896,
+    "change": 0.2172,
     "last_official": 7102.18
    },
    {
     "month": "2026-12",
     "good": "fresh_milk",
     "price": 2019.0,
-    "change": 2.1176,
+    "change": 2.0975,
     "last_official": 2163.62
    },
    {
     "month": "2026-12",
     "good": "powdered_milk",
     "price": 12500.0,
-    "change": 0.2584,
+    "change": 0.3662,
     "last_official": 14763.47
    },
    {
     "month": "2026-12",
     "good": "butter",
     "price": 4900.0,
-    "change": 1.2305,
+    "change": 1.2181,
     "last_official": 4820.55
    },
    {
     "month": "2026-12",
     "good": "yogurt",
     "price": 2310.8604,
-    "change": 2.3257,
+    "change": 2.3147,
     "last_official": 2683.86
    },
    {
     "month": "2026-12",
     "good": "dulce_de_leche",
     "price": 4232.2722,
-    "change": 2.0752,
+    "change": 2.1183,
     "last_official": 4161.11
    },
    {
     "month": "2026-12",
     "good": "eggs",
     "price": 4757.8938,
-    "change": -2.8625,
+    "change": -2.8808,
     "last_official": 4147.56
    },
    {
     "month": "2026-12",
     "good": "canned_tomato",
     "price": 1690.0,
-    "change": 4.4023,
+    "change": 4.3955,
     "last_official": 1588.92
    },
    {
     "month": "2026-12",
     "good": "canned_peas",
     "price": 920.0,
-    "change": 1.3384,
+    "change": 1.3501,
     "last_official": 994.04
    },
    {
     "month": "2026-12",
     "good": "sugar",
     "price": 1576.0,
-    "change": 0.1255,
+    "change": 0.1065,
     "last_official": 1625.47
    },
    {
     "month": "2026-12",
     "good": "salt",
     "price": 1782.6816,
-    "change": 1.5178,
+    "change": 1.6131,
     "last_official": 1656.83
    },
    {
     "month": "2026-12",
     "good": "flan",
     "price": 1370.2843,
-    "change": 2.1665,
+    "change": 2.2102,
     "last_official": 1387.51
    },
    {
     "month": "2026-12",
     "good": "cola",
     "price": 3933.0,
-    "change": 3.1346,
+    "change": 3.1638,
     "last_official": 3911.89
    },
    {
     "month": "2026-12",
     "good": "water",
     "price": 2815.0,
-    "change": 1.2762,
+    "change": 1.3295,
     "last_official": 1864.2
    },
    {
     "month": "2026-12",
     "good": "beer",
     "price": 4990.0,
-    "change": 1.97,
+    "change": 2.0045,
     "last_official": 4468.78
    },
    {
     "month": "2026-12",
     "good": "wine",
     "price": 2650.0,
-    "change": -0.075,
+    "change": -0.1135,
     "last_official": 2392.44
    },
    {
     "month": "2026-12",
     "good": "coffee",
     "price": 14575.0,
-    "change": 0.2983,
+    "change": 0.2947,
     "last_official": 14811.8
    },
    {
     "month": "2026-12",
     "good": "yerba",
     "price": 2800.0,
-    "change": 2.7251,
+    "change": 2.715,
     "last_official": 2758.0
    },
    {
     "month": "2026-12",
     "good": "washing_powder",
     "price": 3554.5625,
-    "change": 3.6035,
+    "change": 3.6403,
     "last_official": 3656.84
    },
    {
     "month": "2026-12",
     "good": "dish_soap",
     "price": 6823.2312,
-    "change": 1.6433,
+    "change": 1.7017,
     "last_official": 2336.61
    },
    {
     "month": "2026-12",
     "good": "laundry_bar",
     "price": 1478.6667,
-    "change": 0.8535,
+    "change": 0.9331,
     "last_official": 1634.76
    },
    {
     "month": "2026-12",
     "good": "bleach",
     "price": 1660.0,
-    "change": 3.3857,
+    "change": 3.363,
     "last_official": 1475.53
    },
    {
     "month": "2026-12",
     "good": "cotton",
     "price": 2120.0,
-    "change": 4.3095,
+    "change": 4.3329,
     "last_official": 1982.53
    },
    {
     "month": "2026-12",
     "good": "shampoo",
     "price": 8990.0,
-    "change": 1.0191,
+    "change": 0.9956,
     "last_official": 7843.44
    },
    {
     "month": "2026-12",
     "good": "deodorant",
     "price": 5180.0,
-    "change": -0.5359,
+    "change": -0.5238,
     "last_official": 4743.06
    },
    {
     "month": "2026-12",
     "good": "soap",
-    "price": 1665.99,
-    "change": 0.7381,
+    "price": 1700.0,
+    "change": 0.7955,
     "last_official": 1576.08
    },
    {
     "month": "2026-12",
     "good": "nappies",
     "price": 6785.7143,
-    "change": 0.3532,
+    "change": 0.3429,
     "last_official": 4848.03
    },
    {
     "month": "2026-12",
     "good": "hamburgers",
     "price": 9990.0,
-    "change": 1.5674,
+    "change": 1.5655,
     "last_official": 8661.08
    },
    {
     "month": "2026-12",
     "good": "sausages",
     "price": 2995.6025,
-    "change": 1.4933,
+    "change": 1.502,
     "last_official": 3013.93
    }
   ]
@@ -883,22 +883,22 @@
     "month": "2024-10",
     "since": "2024-09",
     "official": 2.4136,
-    "regular": 1.8136,
+    "regular": 1.8135,
     "with_promo": 1.8181,
     "early": 1.3523,
-    "by_branches": 2.2576,
-    "matched": 1.9494,
+    "by_branches": 2.2586,
+    "matched": 1.9493,
     "with_doubtful": 1.8036,
-    "second": 2.2315,
-    "second_early": 1.4889,
-    "second_with_promo": 2.2226,
+    "second": 2.2325,
+    "second_early": 1.4894,
+    "second_with_promo": 2.2233,
     "regular_95": [
-     1.4373,
-     2.2927
+     1.4539,
+     2.1934
     ],
     "second_95": [
-     2.0306,
-     2.3557
+     2.0082,
+     2.3855
     ]
    },
    {
@@ -908,19 +908,19 @@
     "regular": 2.4528,
     "with_promo": 2.2323,
     "early": 2.1668,
-    "by_branches": 2.7946,
+    "by_branches": 2.7977,
     "matched": 2.3869,
     "with_doubtful": 2.4967,
-    "second": 2.7829,
-    "second_early": 2.1715,
-    "second_with_promo": 2.3335,
+    "second": 2.7834,
+    "second_early": 2.172,
+    "second_with_promo": 2.3334,
     "regular_95": [
-     1.8865,
-     2.9108
+     1.8241,
+     2.9411
     ],
     "second_95": [
-     2.5055,
-     3.1597
+     2.5098,
+     3.217
     ]
    },
    {
@@ -930,19 +930,19 @@
     "regular": 1.6944,
     "with_promo": 1.8184,
     "early": 1.616,
-    "by_branches": 1.8154,
+    "by_branches": 1.8126,
     "matched": 1.6303,
     "with_doubtful": 1.6404,
-    "second": 1.8766,
-    "second_early": 1.6174,
-    "second_with_promo": 2.0614,
+    "second": 1.8747,
+    "second_early": 1.6149,
+    "second_with_promo": 2.0587,
     "regular_95": [
-     1.4385,
-     2.0311
+     1.3413,
+     2.025
     ],
     "second_95": [
-     1.7109,
-     2.0727
+     1.7157,
+     2.0761
     ]
    },
    {
@@ -952,19 +952,19 @@
     "regular": 1.5019,
     "with_promo": 1.5152,
     "early": 1.1414,
-    "by_branches": 1.4274,
+    "by_branches": 1.4296,
     "matched": 1.3809,
     "with_doubtful": 1.4818,
-    "second": 1.4624,
-    "second_early": 0.9833,
-    "second_with_promo": 1.5483,
+    "second": 1.4626,
+    "second_early": 0.9839,
+    "second_with_promo": 1.5482,
     "regular_95": [
-     0.9938,
-     2.0032
+     0.8909,
+     1.9865
     ],
     "second_95": [
-     1.2843,
-     1.6584
+     1.248,
+     1.6289
     ]
    },
    {
@@ -974,19 +974,19 @@
     "regular": 1.7412,
     "with_promo": 1.8841,
     "early": 0.8794,
-    "by_branches": 1.723,
+    "by_branches": 1.7229,
     "matched": 1.9647,
     "with_doubtful": 1.754,
-    "second": 1.4123,
-    "second_early": 0.8416,
-    "second_with_promo": 1.947,
+    "second": 1.4117,
+    "second_early": 0.8407,
+    "second_with_promo": 1.9481,
     "regular_95": [
-     1.3604,
-     2.1435
+     1.303,
+     2.308
     ],
     "second_95": [
-     1.2258,
-     1.6159
+     1.1657,
+     1.7026
     ]
    },
    {
@@ -995,20 +995,20 @@
     "official": 1.9804,
     "regular": 0.9166,
     "with_promo": 0.9538,
-    "early": 1.1132,
-    "by_branches": 1.0116,
+    "early": 1.1131,
+    "by_branches": 1.0108,
     "matched": 0.8634,
-    "with_doubtful": 0.8916,
-    "second": 1.1317,
-    "second_early": 0.8406,
-    "second_with_promo": 1.1237,
+    "with_doubtful": 0.8915,
+    "second": 1.1321,
+    "second_early": 0.8408,
+    "second_with_promo": 1.1233,
     "regular_95": [
-     0.4589,
-     1.3792
+     0.4305,
+     1.5755
     ],
     "second_95": [
-     0.9566,
-     1.3674
+     0.9534,
+     1.3565
     ]
    },
    {
@@ -1018,19 +1018,19 @@
     "regular": 1.207,
     "with_promo": 1.2372,
     "early": 0.2199,
-    "by_branches": 1.7408,
+    "by_branches": 1.7395,
     "matched": 1.4178,
     "with_doubtful": 1.2263,
     "second": 1.763,
-    "second_early": 0.9127,
-    "second_with_promo": 1.9145,
+    "second_early": 0.9119,
+    "second_with_promo": 1.9149,
     "regular_95": [
-     0.8706,
-     1.5263
+     0.8082,
+     1.5597
     ],
     "second_95": [
-     1.499,
-     1.9175
+     1.3046,
+     1.8929
     ]
    },
    {
@@ -1040,63 +1040,63 @@
     "regular": 1.5762,
     "with_promo": 1.5891,
     "early": 1.244,
-    "by_branches": 1.798,
+    "by_branches": 1.7978,
     "matched": 1.5066,
     "with_doubtful": 1.5889,
-    "second": 2.037,
-    "second_early": 1.5288,
-    "second_with_promo": 2.094,
+    "second": 2.0371,
+    "second_early": 1.5291,
+    "second_with_promo": 2.0935,
     "regular_95": [
-     1.3281,
-     1.935
+     1.28,
+     1.9072
     ],
     "second_95": [
-     1.8919,
-     2.2866
+     1.8593,
+     2.2429
     ]
    },
    {
     "month": "2025-06",
     "since": "2025-05",
     "official": 1.7772,
-    "regular": 1.7855,
-    "with_promo": 1.7958,
+    "regular": 1.7857,
+    "with_promo": 1.796,
     "early": 1.865,
-    "by_branches": 1.6947,
-    "matched": 1.4716,
-    "with_doubtful": 1.8405,
-    "second": 2.0367,
-    "second_early": 1.8575,
-    "second_with_promo": 2.0446,
+    "by_branches": 1.6956,
+    "matched": 1.4718,
+    "with_doubtful": 1.8407,
+    "second": 2.038,
+    "second_early": 1.8585,
+    "second_with_promo": 2.0458,
     "regular_95": [
-     1.3491,
-     2.2896
+     1.316,
+     2.2803
     ],
     "second_95": [
-     1.8409,
-     2.3752
+     1.8469,
+     2.2698
     ]
    },
    {
     "month": "2025-07",
     "since": "2025-06",
     "official": 1.2001,
-    "regular": 1.1993,
-    "with_promo": 1.1908,
-    "early": 1.3515,
-    "by_branches": 1.8529,
+    "regular": 1.1991,
+    "with_promo": 1.1906,
+    "early": 1.3513,
+    "by_branches": 1.8521,
     "matched": 1.2082,
-    "with_doubtful": 1.1643,
-    "second": 1.7843,
-    "second_early": 1.1471,
-    "second_with_promo": 1.774,
+    "with_doubtful": 1.1641,
+    "second": 1.7844,
+    "second_early": 1.1476,
+    "second_with_promo": 1.7749,
     "regular_95": [
-     0.5668,
-     1.8715
+     0.3917,
+     1.9572
     ],
     "second_95": [
-     1.6213,
-     1.923
+     1.6032,
+     1.9791
     ]
    },
    {
@@ -1106,395 +1106,395 @@
     "regular": 1.4267,
     "with_promo": 1.417,
     "early": 1.2109,
-    "by_branches": 1.3924,
+    "by_branches": 1.3921,
     "matched": 1.3205,
     "with_doubtful": 1.3992,
-    "second": 1.462,
-    "second_early": 1.1894,
-    "second_with_promo": 1.3893,
+    "second": 1.4617,
+    "second_early": 1.189,
+    "second_with_promo": 1.3889,
     "regular_95": [
-     1.1992,
-     1.9247
+     1.1807,
+     1.8134
     ],
     "second_95": [
-     1.2888,
-     1.6345
+     1.3182,
+     1.6437
     ]
    },
    {
     "month": "2025-09",
     "since": "2025-08",
     "official": 1.6391,
-    "regular": 1.2864,
-    "with_promo": 1.3461,
-    "early": 1.4569,
-    "by_branches": 1.6508,
-    "matched": 1.544,
-    "with_doubtful": 1.3579,
-    "second": 1.6697,
-    "second_early": 1.0762,
-    "second_with_promo": 1.7894,
+    "regular": 1.2872,
+    "with_promo": 1.3469,
+    "early": 1.4573,
+    "by_branches": 1.6483,
+    "matched": 1.5442,
+    "with_doubtful": 1.3587,
+    "second": 1.667,
+    "second_early": 1.0738,
+    "second_with_promo": 1.7867,
     "regular_95": [
-     0.4832,
-     1.9739
+     0.5814,
+     2.1558
     ],
     "second_95": [
-     1.413,
-     1.9666
+     1.393,
+     1.973
     ]
    },
    {
     "month": "2025-10",
     "since": "2025-09",
     "official": 1.8547,
-    "regular": 1.418,
-    "with_promo": 1.2806,
-    "early": 1.3314,
-    "by_branches": 2.1649,
-    "matched": 1.9173,
-    "with_doubtful": 1.3488,
-    "second": 2.4718,
-    "second_early": 2.1683,
-    "second_with_promo": 2.1087,
+    "regular": 1.4156,
+    "with_promo": 1.2784,
+    "early": 1.329,
+    "by_branches": 2.1646,
+    "matched": 1.9166,
+    "with_doubtful": 1.3464,
+    "second": 2.471,
+    "second_early": 2.1679,
+    "second_with_promo": 2.1057,
     "regular_95": [
-     0.9011,
-     2.0835
+     0.8977,
+     2.1191
     ],
     "second_95": [
-     2.1731,
-     2.642
+     2.1676,
+     2.6341
     ]
    },
    {
     "month": "2025-11",
     "since": "2025-10",
     "official": 1.4639,
-    "regular": 1.6638,
-    "with_promo": 1.7486,
-    "early": 1.8979,
-    "by_branches": 1.8457,
-    "matched": 1.4689,
-    "with_doubtful": 1.666,
-    "second": 1.8281,
-    "second_early": 1.2999,
-    "second_with_promo": 2.1289,
+    "regular": 1.6642,
+    "with_promo": 1.749,
+    "early": 1.8977,
+    "by_branches": 1.8452,
+    "matched": 1.4692,
+    "with_doubtful": 1.6662,
+    "second": 1.8268,
+    "second_early": 1.2987,
+    "second_with_promo": 2.13,
     "regular_95": [
-     1.313,
-     2.059
+     1.2916,
+     1.9568
     ],
     "second_95": [
-     1.6616,
-     2.0019
+     1.6432,
+     1.964
     ]
    },
    {
     "month": "2025-12",
     "since": "2025-11",
     "official": 1.7485,
-    "regular": 2.093,
-    "with_promo": 1.9289,
-    "early": 1.503,
-    "by_branches": 1.8947,
-    "matched": 1.6226,
-    "with_doubtful": 2.0987,
-    "second": 2.0426,
-    "second_early": 1.3963,
-    "second_with_promo": 1.4963,
+    "regular": 2.0986,
+    "with_promo": 1.9342,
+    "early": 1.506,
+    "by_branches": 1.9042,
+    "matched": 1.6273,
+    "with_doubtful": 2.1044,
+    "second": 2.053,
+    "second_early": 1.4028,
+    "second_with_promo": 1.5022,
     "regular_95": [
-     1.519,
-     2.7524
+     1.5496,
+     2.6505
     ],
     "second_95": [
-     1.8832,
-     2.2324
+     1.8764,
+     2.2219
     ]
    },
    {
     "month": "2026-01",
     "since": "2025-12",
     "official": 1.7462,
-    "regular": 1.2796,
-    "with_promo": 1.3542,
-    "early": 1.0284,
-    "by_branches": 1.5557,
-    "matched": 1.2129,
-    "with_doubtful": 1.2672,
-    "second": 1.5537,
-    "second_early": 1.1829,
-    "second_with_promo": 1.8886,
+    "regular": 1.2826,
+    "with_promo": 1.3579,
+    "early": 1.0314,
+    "by_branches": 1.5602,
+    "matched": 1.2156,
+    "with_doubtful": 1.2702,
+    "second": 1.554,
+    "second_early": 1.1834,
+    "second_with_promo": 1.8948,
     "regular_95": [
-     0.9734,
-     1.6526
+     0.9603,
+     1.6195
     ],
     "second_95": [
-     1.4309,
-     1.6855
+     1.4097,
+     1.7301
     ]
    },
    {
     "month": "2026-02",
     "since": "2026-01",
     "official": 2.008,
-    "regular": 1.8055,
-    "with_promo": 1.8456,
-    "early": 1.5541,
-    "by_branches": 1.4606,
-    "matched": 1.3974,
-    "with_doubtful": 1.7813,
-    "second": 1.5602,
-    "second_early": 1.2346,
-    "second_with_promo": 1.6866,
+    "regular": 1.8064,
+    "with_promo": 1.8474,
+    "early": 1.5549,
+    "by_branches": 1.4587,
+    "matched": 1.3977,
+    "with_doubtful": 1.7822,
+    "second": 1.558,
+    "second_early": 1.2329,
+    "second_with_promo": 1.6902,
     "regular_95": [
-     1.3413,
-     2.4837
+     1.3563,
+     2.431
     ],
     "second_95": [
-     1.4125,
-     1.7498
+     1.3596,
+     1.7783
     ]
    },
    {
     "month": "2026-03",
     "since": "2026-02",
     "official": 1.98,
-    "regular": 1.1228,
-    "with_promo": 1.1171,
-    "early": 0.9555,
-    "by_branches": 1.4824,
-    "matched": 1.0923,
-    "with_doubtful": 1.1234,
-    "second": 1.5126,
-    "second_early": 1.3404,
-    "second_with_promo": 1.4651,
+    "regular": 1.1219,
+    "with_promo": 1.1144,
+    "early": 0.9545,
+    "by_branches": 1.4796,
+    "matched": 1.0902,
+    "with_doubtful": 1.1225,
+    "second": 1.5139,
+    "second_early": 1.3414,
+    "second_with_promo": 1.4592,
     "regular_95": [
-     0.8515,
-     1.4507
+     0.8281,
+     1.4011
     ],
     "second_95": [
-     1.3472,
-     1.671
+     1.3356,
+     1.6424
     ]
    },
    {
     "month": "2026-07",
     "since": "2026-03",
     "official": 9.2043,
-    "regular": 8.0138,
-    "with_promo": 7.9775,
-    "early": 7.2656,
-    "by_branches": 8.2602,
-    "matched": 7.8213,
-    "with_doubtful": 8.0094,
-    "second": 8.671,
-    "second_early": 8.1265,
-    "second_with_promo": 8.6719,
+    "regular": 8.0133,
+    "with_promo": 7.9781,
+    "early": 7.2646,
+    "by_branches": 8.2644,
+    "matched": 7.8201,
+    "with_doubtful": 8.0089,
+    "second": 8.6815,
+    "second_early": 8.1388,
+    "second_with_promo": 8.6851,
     "regular_95": [
-     7.3679,
-     8.8007
+     7.3098,
+     8.8967
     ],
     "second_95": [
-     8.3508,
-     9.1106
+     8.3957,
+     9.1096
     ]
    },
    {
     "month": "2026-08",
     "since": "2026-07",
     "official": 1.7171,
-    "regular": 2.5196,
-    "with_promo": 2.4406,
-    "early": 2.1138,
-    "by_branches": 2.332,
-    "matched": 1.6728,
-    "with_doubtful": 2.5054,
-    "second": 1.7765,
-    "second_early": 1.4278,
-    "second_with_promo": 1.6881,
+    "regular": 2.5219,
+    "with_promo": 2.4427,
+    "early": 2.1146,
+    "by_branches": 2.3358,
+    "matched": 1.6752,
+    "with_doubtful": 2.5077,
+    "second": 1.7696,
+    "second_early": 1.4197,
+    "second_with_promo": 1.68,
     "regular_95": [
-     1.9632,
-     3.2318
+     1.9159,
+     3.3046
     ],
     "second_95": [
-     1.5664,
-     1.9266
+     1.5649,
+     1.927
     ]
    },
    {
     "month": "2026-09",
     "since": "2026-08",
     "official": 1.5631,
-    "regular": 1.3185,
-    "with_promo": 1.2531,
-    "early": 1.1847,
-    "by_branches": 1.8922,
-    "matched": 1.2074,
-    "with_doubtful": 1.3175,
-    "second": 1.8817,
-    "second_early": 1.4942,
-    "second_with_promo": 1.5818,
+    "regular": 1.321,
+    "with_promo": 1.2561,
+    "early": 1.1877,
+    "by_branches": 1.899,
+    "matched": 1.21,
+    "with_doubtful": 1.32,
+    "second": 1.8803,
+    "second_early": 1.4966,
+    "second_with_promo": 1.5747,
     "regular_95": [
-     1.1134,
-     1.5977
+     1.0927,
+     1.5951
     ],
     "second_95": [
-     1.5305,
-     2.0761
+     1.4548,
+     2.1055
     ]
    },
    {
     "month": "2026-10",
     "since": "2026-09",
     "official": 1.6197,
-    "regular": 1.7546,
-    "with_promo": 1.7424,
-    "early": 1.4581,
-    "by_branches": 1.8458,
-    "matched": 1.6975,
-    "with_doubtful": 1.7595,
-    "second": 2.021,
-    "second_early": 1.6358,
-    "second_with_promo": 1.8906,
+    "regular": 1.7574,
+    "with_promo": 1.7443,
+    "early": 1.4608,
+    "by_branches": 1.8495,
+    "matched": 1.6997,
+    "with_doubtful": 1.7624,
+    "second": 2.0232,
+    "second_early": 1.6391,
+    "second_with_promo": 1.8924,
     "regular_95": [
-     1.5272,
-     2.0319
+     1.5005,
+     2.0288
     ],
     "second_95": [
-     1.8211,
-     2.221
+     1.8142,
+     2.2034
     ]
    },
    {
     "month": "2026-11",
     "since": "2026-10",
     "official": 1.6,
-    "regular": 1.7525,
-    "with_promo": 1.8386,
-    "early": 1.4514,
-    "by_branches": 1.8886,
-    "matched": 1.5744,
-    "with_doubtful": 1.7828,
-    "second": 1.9752,
-    "second_early": 1.5856,
-    "second_with_promo": 2.1974,
+    "regular": 1.7504,
+    "with_promo": 1.8369,
+    "early": 1.4494,
+    "by_branches": 1.884,
+    "matched": 1.5718,
+    "with_doubtful": 1.7806,
+    "second": 1.9681,
+    "second_early": 1.5797,
+    "second_with_promo": 2.1897,
     "regular_95": [
-     1.3895,
-     2.0995
+     1.4416,
+     2.0382
     ],
     "second_95": [
-     1.8269,
-     2.0722
+     1.7975,
+     2.0715
     ]
    }
   ],
   "official_accumulated": 63.987,
   "series": {
    "regular": {
-    "mean_miss": 0.4457,
+    "mean_miss": 0.4459,
     "mean_miss_95": [
-     0.2664,
-     0.6687
+     0.2671,
+     0.6691
     ],
-    "bias": -0.3004,
+    "bias": -0.2999,
     "largest": 1.6253,
-    "correlation": 0.9413,
-    "accumulated": 53.3286,
-    "correlation_without_the_gap": 0.1044
+    "correlation": 0.9411,
+    "accumulated": 53.3469,
+    "correlation_without_the_gap": 0.1035
    },
    "with_promo": {
-    "mean_miss": 0.441,
+    "mean_miss": 0.4412,
     "mean_miss_95": [
-     0.2652,
-     0.6572
+     0.2655,
+     0.6575
     ],
-    "bias": -0.3012,
+    "bias": -0.3006,
     "largest": 1.5951,
-    "correlation": 0.9443,
-    "accumulated": 53.308,
-    "correlation_without_the_gap": 0.0852
+    "correlation": 0.9442,
+    "accumulated": 53.3277,
+    "correlation_without_the_gap": 0.0841
    },
    "early": {
-    "mean_miss": 0.6535,
+    "mean_miss": 0.6533,
     "mean_miss_95": [
-     0.4082,
-     0.9488
+     0.4079,
+     0.9484
     ],
-    "bias": -0.5605,
+    "bias": -0.5602,
     "largest": 2.6124,
-    "correlation": 0.8994,
-    "accumulated": 44.6089,
-    "correlation_without_the_gap": -0.3025
+    "correlation": 0.8993,
+    "accumulated": 44.6185,
+    "correlation_without_the_gap": -0.303
    },
    "by_branches": {
-    "mean_miss": 0.3971,
+    "mean_miss": 0.3977,
     "mean_miss_95": [
-     0.2821,
-     0.546
+     0.2834,
+     0.5466
     ],
-    "bias": -0.1074,
-    "largest": 1.0914,
-    "correlation": 0.9526,
-    "accumulated": 60.1497,
-    "correlation_without_the_gap": 0.2056
+    "bias": -0.1065,
+    "largest": 1.0928,
+    "correlation": 0.9524,
+    "accumulated": 60.1818,
+    "correlation_without_the_gap": 0.204
    },
    "matched": {
-    "mean_miss": 0.4118,
+    "mean_miss": 0.4116,
     "mean_miss_95": [
-     0.23,
-     0.6426
+     0.2298,
+     0.6423
     ],
-    "bias": -0.388,
+    "bias": -0.3876,
     "largest": 1.4144,
     "correlation": 0.9623,
-    "accumulated": 50.3422,
-    "correlation_without_the_gap": 0.3164
+    "accumulated": 50.3556,
+    "correlation_without_the_gap": 0.3155
    },
    "with_doubtful": {
-    "mean_miss": 0.4584,
+    "mean_miss": 0.4587,
     "mean_miss_95": [
-     0.2857,
-     0.6775
+     0.2865,
+     0.6779
     ],
-    "bias": -0.3021,
+    "bias": -0.3015,
     "largest": 1.606,
-    "correlation": 0.9404,
-    "accumulated": 53.2702,
-    "correlation_without_the_gap": 0.1127
+    "correlation": 0.9402,
+    "accumulated": 53.2886,
+    "correlation_without_the_gap": 0.1118
    },
    "second": {
-    "mean_miss": 0.3753,
+    "mean_miss": 0.3747,
     "mean_miss_95": [
-     0.2819,
-     0.4967
+     0.2815,
+     0.4963
     ],
-    "bias": -0.0569,
-    "largest": 1.0693,
-    "correlation": 0.958,
-    "accumulated": 61.9487,
-    "correlation_without_the_gap": 0.2513
+    "bias": -0.0567,
+    "largest": 1.0692,
+    "correlation": 0.9581,
+    "accumulated": 61.9522,
+    "correlation_without_the_gap": 0.2522
    },
    "second_early": {
-    "mean_miss": 0.5446,
+    "mean_miss": 0.5447,
     "mean_miss_95": [
-     0.3359,
-     0.7895
+     0.336,
+     0.789
     ],
-    "bias": -0.5089,
-    "largest": 1.9195,
-    "correlation": 0.9473,
-    "accumulated": 46.2451,
-    "correlation_without_the_gap": 0.0752
+    "bias": -0.5087,
+    "largest": 1.9204,
+    "correlation": 0.9474,
+    "accumulated": 46.2517,
+    "correlation_without_the_gap": 0.0753
    },
    "second_with_promo": {
-    "mean_miss": 0.3198,
+    "mean_miss": 0.3189,
     "mean_miss_95": [
-     0.2106,
-     0.4346
+     0.2108,
+     0.434
     ],
-    "bias": -0.0524,
-    "largest": 0.9178,
-    "correlation": 0.9652,
-    "accumulated": 62.1174,
-    "correlation_without_the_gap": 0.2676
+    "bias": -0.0526,
+    "largest": 0.9174,
+    "correlation": 0.9653,
+    "accumulated": 62.1119,
+    "correlation_without_the_gap": 0.2689
    }
   },
   "rivals": {
@@ -1527,163 +1527,163 @@
    "01.1.1": {
     "official_accumulated": 62.1868,
     "regular": {
-     "mean_miss": 0.4747,
+     "mean_miss": 0.4745,
      "mean_miss_95": [
-      0.2789,
-      0.733
+      0.279,
+      0.7334
      ],
-     "bias": -0.3738,
-     "largest": 1.5536,
-     "correlation": 0.9368,
-     "accumulated": 49.1631,
-     "correlation_without_the_gap": -0.0497
+     "bias": -0.3734,
+     "largest": 1.5548,
+     "correlation": 0.9367,
+     "accumulated": 49.1773,
+     "correlation_without_the_gap": -0.0493
     },
     "second": {
-     "mean_miss": 0.515,
+     "mean_miss": 0.5155,
      "mean_miss_95": [
-      0.3564,
-      0.7131
+      0.3566,
+      0.7128
      ],
-     "bias": -0.2111,
-     "largest": 1.5478,
-     "correlation": 0.9215,
-     "accumulated": 54.7148,
+     "bias": -0.2112,
+     "largest": 1.5482,
+     "correlation": 0.9214,
+     "accumulated": 54.7122,
      "correlation_without_the_gap": -0.0001
     }
    },
    "01.1.4": {
     "official_accumulated": 54.1531,
     "regular": {
-     "mean_miss": 0.8076,
+     "mean_miss": 0.8081,
      "mean_miss_95": [
-      0.5779,
-      1.0949
+      0.578,
+      1.0955
      ],
-     "bias": -0.0662,
+     "bias": -0.0652,
      "largest": 2.4842,
-     "correlation": 0.843,
-     "accumulated": 52.0467,
-     "correlation_without_the_gap": 0.0364
+     "correlation": 0.8429,
+     "accumulated": 52.0818,
+     "correlation_without_the_gap": 0.0353
     },
     "second": {
-     "mean_miss": 0.6271,
+     "mean_miss": 0.6269,
      "mean_miss_95": [
-      0.4584,
-      0.8251
+      0.4585,
+      0.8248
      ],
-     "bias": 0.3185,
-     "largest": 1.5321,
-     "correlation": 0.9286,
-     "accumulated": 65.6886,
-     "correlation_without_the_gap": 0.4387
+     "bias": 0.3186,
+     "largest": 1.5335,
+     "correlation": 0.9287,
+     "accumulated": 65.6907,
+     "correlation_without_the_gap": 0.4394
     }
    },
    "01.1.5": {
     "official_accumulated": 89.4145,
     "regular": {
-     "mean_miss": 1.3293,
+     "mean_miss": 1.3294,
      "mean_miss_95": [
-      1.0537,
-      1.6855
+      1.0539,
+      1.6857
      ],
-     "bias": -1.2106,
-     "largest": 2.8858,
+     "bias": -1.2107,
+     "largest": 2.8868,
      "correlation": 0.8678,
-     "accumulated": 44.4906,
-     "correlation_without_the_gap": 0.4339
+     "accumulated": 44.4897,
+     "correlation_without_the_gap": 0.434
     },
     "second": {
-     "mean_miss": 1.0247,
+     "mean_miss": 1.0245,
      "mean_miss_95": [
-      0.7373,
-      1.3886
+      0.7374,
+      1.3881
      ],
-     "bias": -0.8084,
-     "largest": 3.4622,
-     "correlation": 0.8432,
-     "accumulated": 58.2572,
-     "correlation_without_the_gap": 0.5428
+     "bias": -0.8086,
+     "largest": 3.4563,
+     "correlation": 0.8439,
+     "accumulated": 58.2501,
+     "correlation_without_the_gap": 0.5433
     }
    },
    "01.1.8": {
     "official_accumulated": 74.4305,
     "regular": {
-     "mean_miss": 0.7126,
+     "mean_miss": 0.7116,
      "mean_miss_95": [
-      0.4909,
-      0.9987
+      0.4897,
+      0.9979
      ],
-     "bias": -0.191,
-     "largest": 2.3049,
-     "correlation": 0.8509,
-     "accumulated": 67.2998,
-     "correlation_without_the_gap": 0.3753
+     "bias": -0.1905,
+     "largest": 2.2994,
+     "correlation": 0.8513,
+     "accumulated": 67.3187,
+     "correlation_without_the_gap": 0.3762
     },
     "second": {
-     "mean_miss": 0.6126,
+     "mean_miss": 0.6133,
      "mean_miss_95": [
-      0.4827,
-      0.7957
+      0.4854,
+      0.7954
      ],
-     "bias": -0.0193,
-     "largest": 2.0396,
+     "bias": -0.0198,
+     "largest": 2.0264,
      "correlation": 0.9159,
-     "accumulated": 73.9012,
-     "correlation_without_the_gap": 0.568
+     "accumulated": 73.88,
+     "correlation_without_the_gap": 0.5666
     }
    },
    "01.2.1": {
     "official_accumulated": 54.21,
     "regular": {
-     "mean_miss": 0.8907,
+     "mean_miss": 0.8912,
      "mean_miss_95": [
-      0.6589,
-      1.1178
+      0.6597,
+      1.1183
      ],
-     "bias": -0.4397,
+     "bias": -0.44,
      "largest": 1.9378,
-     "correlation": 0.4401,
-     "accumulated": 39.5996,
-     "correlation_without_the_gap": 0.0211
+     "correlation": 0.4397,
+     "accumulated": 39.5886,
+     "correlation_without_the_gap": 0.02
     },
     "second": {
-     "mean_miss": 0.7616,
+     "mean_miss": 0.7631,
      "mean_miss_95": [
-      0.5959,
-      0.9497
+      0.5981,
+      0.9525
      ],
-     "bias": -0.1981,
-     "largest": 1.8035,
-     "correlation": 0.5546,
-     "accumulated": 47.4341,
-     "correlation_without_the_gap": 0.2691
+     "bias": -0.1986,
+     "largest": 1.8065,
+     "correlation": 0.5537,
+     "accumulated": 47.4183,
+     "correlation_without_the_gap": 0.268
     }
    },
    "01.2.2": {
     "official_accumulated": 77.7233,
     "regular": {
-     "mean_miss": 0.5183,
+     "mean_miss": 0.5187,
      "mean_miss_95": [
-      0.3486,
-      0.653
+      0.3488,
+      0.6531
      ],
-     "bias": -0.2382,
+     "bias": -0.2377,
      "largest": 1.9,
-     "correlation": 0.923,
-     "accumulated": 68.4157,
-     "correlation_without_the_gap": 0.6191
+     "correlation": 0.9225,
+     "accumulated": 68.4363,
+     "correlation_without_the_gap": 0.6184
     },
     "second": {
-     "mean_miss": 0.3282,
+     "mean_miss": 0.3326,
      "mean_miss_95": [
-      0.2394,
-      0.4348
+      0.2451,
+      0.4372
      ],
-     "bias": -0.0706,
-     "largest": 0.9305,
+     "bias": -0.0694,
+     "largest": 0.9282,
      "correlation": 0.9676,
-     "accumulated": 74.9085,
-     "correlation_without_the_gap": 0.8252
+     "accumulated": 74.9525,
+     "correlation_without_the_gap": 0.8257
     }
    }
   },
@@ -1691,10 +1691,10 @@
    {
     "month": "2026-12",
     "since": "2026-11",
-    "change": 1.5979,
+    "change": 1.603,
     "change_95": [
-     1.4866,
-     1.7382
+     1.4753,
+     1.7155
     ]
    }
   ]

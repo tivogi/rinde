@@ -83,3 +83,21 @@ This is what the application shows: the price of the oil and of the yerba, not a
 - **Measure of the change, and headline of this round.** The mean miss of the three-month change of each good in GBA, in percentage points. Two rivals that need no shelf data: every good rises like all packaged food did, and every good repeats its previous three-month change.
 - Also: the same for one month and for twelve, the correlation after taking away what all goods share in each month, and the same for the six regions.
 - Intervals from resampling goods, because the months of one good are not independent.
+
+---
+
+# A mistake in the data, found after the results
+
+Drawing the map showed branches of Córdoba among those of Greater Buenos Aires. One chain writes the province of about thirty branches as the City of Buenos Aires. A branch now belongs to that region only if it is also within 40 km of the Obelisk, and one that is far away with that province is left without a region.
+
+Everything was computed again with the same rules. No rule of the comparison was touched. What moved:
+
+| | Before | After |
+|---|---:|---:|
+| Prices used | 1,312,173,947 | 1,306,920,333 |
+| Three-month change of each good, mean miss | 2.56 | 2.56 |
+| Twelve-month change of each good, mean miss | 4.82 | 4.85 |
+| One-month change of each good, mean miss | 1.67 | 1.67 |
+| Monthly change of all packaged food, second version | 0.38 | 0.37 |
+
+No conclusion changed. The estimate of December 2026 was committed before the fix and stays as it was written.

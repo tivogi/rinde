@@ -124,4 +124,5 @@ def street(text: str | None) -> str:
     line = re.sub(r"^\s*CL\s+", "", line)
     line = re.sub(r"^\s*(AV|AVENIDA|Av|Avenida)\.?\s+", "Av. ", line)
     line = re.sub(r"(\s+0+|\s+S/?N)+\s*$", "", " ".join(line.split()))
+    line = re.sub(r"\b(\d+) \1$", r"\1", line)
     return capitals(line).strip(" ,.-")

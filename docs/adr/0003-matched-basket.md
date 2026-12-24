@@ -1,20 +1,23 @@
-# 0003. Compare the same product in the same branch
+# 0003. Compare the same bar codes, in the same quantities
 
-**Status:** accepted, 2026-12-23
+**Status:** accepted, 2026-12-23. Rewritten the same day, when the comparison between shops was added.
 
 ## Context
 
-The average price of a category can rise because everything costs more, or because the cheap brand was missing that day. Shops also report different products each day.
+The average price of a category can rise because everything costs more, or because the cheap brand was missing that day. Shops also list different products. A receipt that is shorter only because two lines are missing would win the ranking.
 
 ## Decision
 
-A change is computed only for pairs: same bar code, same branch, two dates. Pairs are combined with a geometric mean. Each result carries how many pairs support it, and below a minimum it is not published.
+A receipt adds fixed quantities of fixed bar codes. Both dates cover the same lines.
+
+Between shops, the page looks for the largest complete table of shops by products: every shop left in it lists every product left in it. It tries every group of shops, up to ten, which takes under a millisecond. What stays out is named on the page.
 
 ## Alternatives
 
-- **Average price per category:** easy, and it moves when the assortment moves.
-- **Weights from the national survey:** closer to an official index, and it would invite people to read it as one.
+- **Add whatever each shop lists:** the shop with most holes looks the cheapest.
+- **Fill a hole with the average of the other shops:** it invents a price nobody asked.
+- **Average price per category:** it moves when the assortment moves.
 
 ## Consequences
 
-New products do not count until they have two dates. The number describes the chosen basket and not the cost of living.
+An unusual basket can leave a shop out, and the page says which one and why. Products without a manufacturer's bar code, such as meat, fruit and bread by weight, cannot be compared.

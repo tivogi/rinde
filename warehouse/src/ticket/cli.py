@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from ticket import evaluate, export, official, outline, report
+from ticket import evaluate, export, official, outline, publish, report
 
 HERE = Path(__file__).resolve().parents[2]
 ROOT = HERE.parent
@@ -16,6 +16,7 @@ DATA = Path(os.environ.get("TICKET_DATA", ROOT / "data"))
 DATABASE = Path(os.environ.get("TICKET_DB", DATA / "ticket.duckdb"))
 INDEC = DATA / "indec"
 NUMBERS = ROOT / "docs" / "evaluation.json"
+PAGE = ROOT / "web" / "public" / "data"
 BUENOS_AIRES = ZoneInfo("America/Argentina/Buenos_Aires")
 
 
@@ -37,7 +38,7 @@ def main() -> None:
         "export": write_page,
         "outline": lambda: outline.write(
             ROOT / "data" / "natural-earth" / "provinces.geojson",
-            ROOT / "web" / "public" / "data" / "outline.json",
+            PAGE / "outline.json",
         ),
     }[chosen.command]()
 
@@ -87,14 +88,11 @@ def save_forecast() -> None:
 
 
 def write_page() -> None:
+    """Writes the files aside, checks them against the live ones and only then changes them."""
     numbers = json.loads(NUMBERS.read_text("utf-8"))
-    export.export(
-        DATABASE,
-        numbers,
-        ROOT / "data" / "georef" / "localidades.csv",
-        ROOT / "contracts",
-        ROOT / "web" / "public" / "data",
-    )
+    aside = ROOT / "data" / "page"
+    export.export(DATABASE, numbers, ROOT / "data" / "georef" / "localidades.csv", ROOT / "contracts", aside)
+    publish.swap(aside, PAGE)
 
 
 def _table(path: Path) -> list[dict[str, str]]:

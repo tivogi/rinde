@@ -19,4 +19,5 @@ def test_streets_lose_what_is_not_an_address():
     assert street("CL RAWSON 3773") == "Rawson 3773"
     assert street("AV EVA PERON 5462 (VILLA LUGANO) ") == "Av. Eva Peron 5462"
     assert street("Av. 19 de Abril 779 0") == "Av. 19 de Abril 779"
+    assert street("Cacheuta 4419 4419") == "Cacheuta 4419"
     assert street(None) == ""

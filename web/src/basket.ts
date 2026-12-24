@@ -1,0 +1,188 @@
+/** What a basket costs in each shop, and which comparisons are fair. No screen and no network here. */
+
+import type { Branches, Region, Shop } from './data.ts'
+
+/** Units of each product, by its position in the catalogue. */
+export type Basket = ReadonlyMap<number, number>
+
+export interface Price {
+  value: number
+  /** The shop did not list it that month: the price is from another month, and the page says so. */
+  borrowed: boolean
+}
+
+/** What the shop reported that exact month. */
+export function reported(shop: Shop, month: number, product: number, promo: boolean): number | null {
+  const regular = shop.regular[month]?.[product] ?? null
+  return regular === null || !promo ? regular : (shop.promo[month]?.[product] ?? regular)
+}
+
+/** Months after the first one in which a product may still get its first price. */
+export const PATIENCE = 2
+
+/** What the shop asked at the beginning: that month or, if it is missing, one of the next two. */
+export function firstPrice(shop: Shop, from: number, product: number, promo: boolean): Price | null {
+  if (shop.days[from] === null || shop.days[from] === undefined) return null
+  for (let m = from; m <= from + PATIENCE; m++) {
+    const value = reported(shop, m, product, promo)
+    if (value !== null) return { value, borrowed: m !== from }
+  }
+  return null
+}
+
+/** The price of the month or, if it is missing, the last one known by then. */
+export function priceAt(shop: Shop, from: number, month: number, product: number, promo: boolean): Price | null {
+  for (let m = month; m >= from; m--) {
+    const value = reported(shop, m, product, promo)
+    if (value !== null) return { value, borrowed: m !== month }
+  }
+  const first = month - from < PATIENCE ? firstPrice(shop, from, product, promo) : null
+  return first && { ...first, borrowed: true }
+}
+
+export interface Comparison {
+  /** Shops and products with every price: any shop can be compared with any other. */
+  shops: number[]
+  products: number[]
+  /** Shops of the region that stay out because they do not list enough of the basket. */
+  out: number[]
+  /** Products of the basket that stay out because one of the compared shops does not list them. */
+  missing: number[]
+}
+
+const bits = (n: number) => {
+  let count = 0
+  for (let v = n; v; v &= v - 1) count++
+  return count
+}
+
+/**
+ * The largest complete table of shops by products, trying every group of shops.
+ *
+ * A cell is complete with a price on the last month and, if the shop already reported then, a first price.
+ */
+export function compare(region: Region, basket: Basket, from: number, last: number, promo: boolean): Comparison {
+  const wanted = [...basket.keys()]
+  const lists = region.shops.map((shop) => {
+    const old = shop.days[from] !== null && from !== last
+    return wanted.map(
+      (p) => reported(shop, last, p, promo) !== null && (!old || firstPrice(shop, from, p, promo) !== null),
+    )
+  })
+  let best = { shops: [] as number[], products: [] as number[], score: 0 }
+  for (let group = 1; group < 1 << region.shops.length; group++) {
+    const shops = region.shops.map((_, s) => s).filter((s) => group & (1 << s))
+    const products = wanted.filter((_, i) => shops.every((s) => lists[s]?.[i]))
+    const score = products.length * bits(group)
+    if (score > best.score || (score === best.score && products.length > best.products.length)) {
+      best = { shops, products, score }
+    }
+  }
+  return {
+    shops: best.shops,
+    products: best.products,
+    out: region.shops.map((_, s) => s).filter((s) => !best.shops.includes(s)),
+    missing: wanted.filter((p) => !best.products.includes(p)),
+  }
+}
+
+export interface Line {
+  product: number
+  units: number
+  now: Price | null
+  before: Price | null
+}
+export interface Receipt {
+  shop: number
+  lines: Line[]
+  /** Pesos of the lines with a price on the chosen month. */
+  now: number
+  /** The same lines on the first month, or null if the shop was not reporting yet. */
+  before: number | null
+}
+
+/** The receipt of some products in one shop. The totals cover the same lines on both dates. */
+export function receipt(
+  region: Region,
+  shop: number,
+  products: readonly number[],
+  basket: Basket,
+  from: number,
+  month: number,
+  promo: boolean,
+): Receipt {
+  const data = region.shops[shop]!
+  const lines = products.map((product): Line => {
+    const units = basket.get(product) ?? 1
+    return {
+      product,
+      units,
+      now: priceAt(data, from, month, product, promo),
+      before: firstPrice(data, from, product, promo),
+    }
+  })
+  const paid = lines.filter((l) => l.now)
+  const both = paid.length > 0 && paid.every((l) => l.before !== null)
+  return {
+    shop,
+    lines,
+    now: paid.reduce((sum, l) => sum + l.units * l.now!.value, 0),
+    before: both ? paid.reduce((sum, l) => sum + l.units * l.before!.value, 0) : null,
+  }
+}
+
+/** Cheapest first. Shops without any price go last. */
+export const ranked = (receipts: Receipt[]) =>
+  [...receipts].sort((a, b) => (a.now || Infinity) - (b.now || Infinity) || a.shop - b.shop)
+
+/** A branch is compared if it lists at least this share of the basket, in pesos. */
+export const ENOUGH = 0.6
+
+export interface Rated {
+  branch: number
+  /** What it asks for the basket, over what the middle branch of the country asks for the same products. */
+  ratio: number
+  /** The basket at this branch. Products it does not list count at the middle price times `ratio`. */
+  total: number
+  listed: number
+}
+
+/** Rates every branch for a basket. */
+export function rate(branches: Branches, basket: Basket, promo: boolean): (Rated | null)[] {
+  const { all, prices, products } = branches
+  const read = (b: number, p: number) => {
+    const regular = prices.regular[b * products + p]!
+    return promo ? prices.promo[b * products + p]! || regular : regular
+  }
+  const wanted = [...basket].map(([product, units]) => {
+    const seen = all
+      .map((_, b) => read(b, product))
+      .filter((v) => v > 0)
+      .sort((a, b) => a - b)
+    return { product, units, middle: seen[seen.length >> 1] ?? 0 }
+  })
+  const whole = wanted.reduce((sum, w) => sum + w.units * w.middle, 0)
+  return all.map((_, branch) => {
+    let paid = 0
+    let usual = 0
+    let listed = 0
+    for (const { product, units, middle } of wanted) {
+      const value = read(branch, product)
+      if (!value) continue
+      paid += units * value
+      usual += units * middle
+      listed++
+    }
+    if (!whole || usual < whole * ENOUGH) return null
+    const ratio = paid / usual
+    return { branch, ratio, total: ratio * whole, listed }
+  })
+}
+
+const RADIUS = 6371
+/** Kilometres between two points. */
+export function distance(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = Math.PI / 180
+  const x = (b.lng - a.lng) * rad * Math.cos(((a.lat + b.lat) / 2) * rad)
+  return RADIUS * Math.hypot(x, (b.lat - a.lat) * rad)
+}

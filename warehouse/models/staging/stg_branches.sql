@@ -28,7 +28,9 @@ measured as (
 select
     * exclude (km_to_centre),
     case
-        when province = 'AR-C' or (province = 'AR-B' and km_to_centre <= 40) then 'GBA'
+        when province in ('AR-C', 'AR-B') and km_to_centre <= 40 then 'GBA'
+        -- One chain also writes the code of the capital in some thirty branches of other provinces. The map
+        -- gave them away. They belong to no region, because their province cannot be trusted.
         when province in ('AR-B', 'AR-X', 'AR-E', 'AR-L', 'AR-S') then 'Pampeana'
         when province in ('AR-H', 'AR-W', 'AR-P', 'AR-N') then 'Noreste'
         when province in ('AR-K', 'AR-Y', 'AR-F', 'AR-A', 'AR-G', 'AR-T') then 'Noroeste'
