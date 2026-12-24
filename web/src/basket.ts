@@ -131,6 +131,28 @@ export function receipt(
   }
 }
 
+/** What one line put into the receipt: the money it cost at the start, and the money added since. */
+export interface Growth {
+  product: number
+  was: number
+  added: number
+  /** The first price is from a later month. */
+  borrowed: boolean
+}
+
+/**
+ * Splits every line in two, so what was added can be told product by product.
+ * Without a first price for every line there is nothing to split: the whole receipt counts as `was`.
+ */
+export function growth(r: Receipt): Growth[] {
+  return r.lines.map(({ product, units, now, before }) => {
+    const paid = now ? units * now.value : 0
+    if (r.before === null || !before) return { product, was: paid, added: 0, borrowed: now?.borrowed ?? false }
+    const was = Math.min(paid, units * before.value)
+    return { product, was, added: paid - was, borrowed: before.borrowed }
+  })
+}
+
 /** Cheapest first. Shops without any price go last. */
 export const ranked = (receipts: Receipt[]) =>
   [...receipts].sort((a, b) => (a.now || Infinity) - (b.now || Infinity) || a.shop - b.shop)
@@ -145,6 +167,8 @@ export interface Rated {
   /** The basket at this branch. Products it does not list count at the middle price times `ratio`. */
   total: number
   listed: number
+  /** It lists the whole basket, so `total` is a sum of real prices and not an estimate. */
+  complete: boolean
 }
 
 /** Rates every branch for a basket. */
@@ -175,9 +199,31 @@ export function rate(branches: Branches, basket: Basket, promo: boolean): (Rated
     }
     if (!whole || usual < whole * ENOUGH) return null
     const ratio = paid / usual
-    return { branch, ratio, total: ratio * whole, listed }
+    return { branch, ratio, total: ratio * whole, listed, complete: listed === wanted.length }
   })
 }
+
+/** One branch for each chain, in the order a shopper wants them: real totals first, then estimates. */
+export function byChain(rated: Rated[], chain: (branch: number) => string, away?: (branch: number) => number): Rated[] {
+  const best = new Map<string, Rated>()
+  for (const r of rated) {
+    const name = chain(r.branch)
+    const other = best.get(name)
+    if (!other || better(r, other, away)) best.set(name, r)
+  }
+  return [...best.values()].sort((a, b) => Number(b.complete) - Number(a.complete) || a.total - b.total)
+}
+
+/** Between two branches of a chain: a whole basket before an estimate, then the nearest, or the cheapest. */
+function better(a: Rated, b: Rated, away?: (branch: number) => number): boolean {
+  if (a.complete !== b.complete) return a.complete
+  if (away) return away(a.branch) < away(b.branch)
+  return a.total < b.total
+}
+
+/** The value that leaves a share `k` of a sorted list below it. */
+export const quantile = (sorted: readonly number[], k: number) =>
+  sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * k))] ?? 0
 
 const RADIUS = 6371
 /** Kilometres between two points. */

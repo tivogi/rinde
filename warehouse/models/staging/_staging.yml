@@ -4,7 +4,24 @@ models:
     description: One row per product, branch and day, typed. Nothing is corrected.
     config: { event_time: day }
   - name: stg_branches
-    description: Branches with the region INDEC would give them.
+    description: Branches with the region INDEC would give them. Broken records are put back together.
     config: { event_time: day }
+    data_tests:
+      - unique_together: { columns: [day, branch] }
+      # A few branches a day come without a province and with no neighbour that tells it.
+      - rarely_null: { column_name: region, allowed: 0.005 }
+    columns:
+      - name: branch
+        data_tests: [not_null]
   - name: stg_banners
     description: Chains and the brands they trade under.
+    data_tests:
+      - unique_together: { columns: [day, banner] }
+  - name: stg_days
+    description: Which edition of each day is saved. The source sometimes publishes a day again, corrected.
+    config: { event_time: day }
+    columns:
+      - name: day
+        data_tests: [unique, not_null]
+      - name: edition
+        data_tests: [not_null]

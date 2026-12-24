@@ -11,37 +11,45 @@ CLASSES = {
 SPANS = {"1": "one month", "3": "three months", "12": "twelve months"}
 
 
+PLACES = {
+    "GBA": "Greater Buenos Aires, all",
+    "foods": "Of those, food",
+    "other_goods": "Of those, cleaning, care and alcohol",
+    "other_regions": "The other five regions",
+}
+RIVALS = {"everything_rises_alike": "everything rises alike", "it_repeats": "it repeats"}
+
+
 def write(r: dict, names: dict[str, str], judged: tuple[int, int]) -> str:
     g, w = r["goods"], r["index"]
-    three = g["change"]["GBA"]["3"]["by"]
     whole = g["whole_period"]
     second, first, naive = w["series"]["second"], w["series"]["regular"], w["rivals"]["repeat_last_month"]
-    price = g["price"]
+    price, single = g["price"], g["price"]["one_month"]
+    change = g["change"]
     out = [
         "# Is it right?",
         "",
         (
             "Written by `ticket evaluate`. The rules were fixed first, in "
-            "[EVALUATION-PROTOCOL.md](EVALUATION-PROTOCOL.md)."
+            "[EVALUATION-PROTOCOL.md](EVALUATION-PROTOCOL.md). The mistakes found later are there too, with the "
+            "results before and after."
         ),
         "",
         "## In short",
         "",
         (
-            f"- **The price of one product is close to the official one.** Over {price['of']} goods whose "
-            f"average price INDEC publishes for Greater Buenos Aires, the median gap is "
-            f"**{price['median_gap']:.1f}%**. {price['within_10_percent']} of {price['of']} are within 10%."
+            f"- **Half of the time, our price of one good in one month is within {single['median_gap']:.1f}% of the "
+            f"official one.** INDEC publishes the average price of {price['of']} packaged goods in "
+            f"Greater Buenos Aires. Over {single['of']} pairs of good and month, "
+            f"{single['within_10_percent']:.0f}% are within 10%."
         ),
+        f"- **How much a food rose in three months:** {_against(change['foods']['3'])}",
+        f"- **The same for cleaning, care and alcohol:** {_against(change['other_goods']['3'])}",
+        f"- **In a single month,** all goods together: {_against(change['GBA']['1'])}",
         (
-            f"- **How much one product rose is measured better than by two rules that need no shelf data.** The "
-            f"three-month change misses by {_miss(three['ours'])} points. Assuming that everything rises alike "
-            f"misses by {_miss(three['everything_rises_alike'])}, and repeating the last change by "
-            f"{_miss(three['it_repeats'])}."
-        ),
-        (
-            f"- **As a national index it loses to the simplest rival.** It misses the monthly change of packaged "
-            f"food by {second['mean_miss']:.2f} points, and repeating last month's official figure misses by "
-            f"{naive['mean_miss']:.2f}. The first version was worse: {first['mean_miss']:.2f}."
+            f"- **As a national index it {_loses(second, naive)} the simplest rival.** It misses the monthly change "
+            f"of packaged food by {second['mean_miss']:.2f} points, and repeating last month's official figure "
+            f"misses by {naive['mean_miss']:.2f}. The first version missed by {first['mean_miss']:.2f}."
         ),
         "",
         (
@@ -53,34 +61,62 @@ def write(r: dict, names: dict[str, str], judged: tuple[int, int]) -> str:
         "",
         (
             f"{r['days']} days, {r['prices'] / 1e9:.1f} billion prices, from August 2024. Official prices until "
-            f"{r['official_until']}. Intervals of 95%, redrawing whole goods."
+            f"{r['official_until']}."
+        ),
+        "",
+        "### How far the price is",
+        "",
+        "| Gap with the official price | Median | Within 10% |",
+        "|---|---:|---:|",
+        (
+            f"| One good in one month, {single['of']} pairs | {single['median_gap']:.1f}% | "
+            f"{single['within_10_percent']:.0f}% of the pairs |"
+        ),
+        (
+            f"| The last month, {r['official_until']} | {price['last_month']['median_gap']:.1f}% | "
+            f"{price['last_month']['within_10_percent']} of {price['of']} goods |"
+        ),
+        (
+            f"| The usual gap of each good, over all its months | {price['median_gap']:.1f}% | "
+            f"{price['within_10_percent']} of {price['of']} goods |"
+        ),
+        "",
+        (
+            "The third row is the measure the protocol named. It is the kindest of the three, because gaps of "
+            "opposite sign in different months cancel out, so it is not the headline."
         ),
         "",
         "### How far the change is, in points",
         "",
-        "| Region | Change over | Shelf prices | Everything rises alike | It repeats | Rows | Goods |",
-        "|---|---|---:|---:|---:|---:|---:|",
+        "| Goods | Change over | Shelf prices | Everything rises alike | It repeats | Rows | Goods | Months |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
-    for place, title in (("GBA", "Greater Buenos Aires"), ("other_regions", "The other five")):
+    for place, title in PLACES.items():
         for span, words in SPANS.items():
-            j = g["change"][place][span]
+            j = change[place][span]
             by = j["by"]
             out.append(
                 f"| {title} | {words} | {_miss(by['ours'])} | {_miss(by['everything_rises_alike'])} | "
-                f"{_miss(by['it_repeats'])} | {j['rows']} | {j['goods']} |"
+                f"{_miss(by['it_repeats'])} | {j['rows']} | {j['goods']} | {j['months']} |"
             )
-    one = g["change"]["GBA"]["1"]["by"]
     out += [
         "",
         (
-            f"Over a single month the shelf does not beat the assumption that everything rises alike "
-            f"({one['ours']['mean_miss']:.2f} against {one['everything_rises_alike']['mean_miss']:.2f}): the "
-            "change of one month is small next to the noise of both sides. From three months on it wins."
+            "In brackets, 95% intervals from drawing goods again and, at the same time, months in runs as long as "
+            "the change: two changes that share months are nearly the same evidence twice. The twelve-month row "
+            f"has only {change['GBA']['12']['months']} end months, one after the other, so it is the weakest of the "
+            "three even where its interval is narrow."
+        ),
+        "",
+        (
+            "Splitting food from the rest was decided after a reviewer asked where the advantage came from. "
+            "“Everything rises alike” means the official index of packaged food, which is a natural rival for "
+            "food and a less natural one for soap."
         ),
         "",
         "Apart from the rise all goods share, the correlation with INDEC in Greater Buenos Aires is "
         + ", ".join(
-            f"{g['change']['GBA'][s]['by']['ours']['correlation_apart_from_the_common_rise']:.2f} over {t}"
+            f"{change['GBA'][s]['by']['ours']['correlation_apart_from_the_common_rise']:.2f} over {t}"
             for s, t in SPANS.items()
         )
         + ".",
@@ -93,7 +129,7 @@ def write(r: dict, names: dict[str, str], judged: tuple[int, int]) -> str:
             "This table was not in the protocol: it is here to be read, not as a headline."
         ),
         "",
-        "| Good | Our price against the official one | Rise, ours | Rise, official |",
+        "| Good | Our price against the official one, usual month | Rise, ours | Rise, official |",
         "|---|---:|---:|---:|",
     ]
     gaps = {row["good"]: row["gap"] for row in price["goods"]}
@@ -180,7 +216,8 @@ def write(r: dict, names: dict[str, str], judged: tuple[int, int]) -> str:
         "",
         (
             "The interval of each month comes from redrawing retailers and products. It says how much our own "
-            "number would move with other shops, not how far INDEC is."
+            f"number would move with other shops, not how far INDEC is: the official figure falls inside it in "
+            f"{second['official_inside_95']} of {len(w['months'])} months."
         ),
         "",
         "## What could still be wrong",
@@ -204,6 +241,21 @@ def write(r: dict, names: dict[str, str], judged: tuple[int, int]) -> str:
 def _miss(j: dict) -> str:
     low, high = j["mean_miss_95"]
     return f"{j['mean_miss']:.2f} ({low:.2f}–{high:.2f})"
+
+
+def _against(j: dict) -> str:
+    """Ours next to both rivals, with a verdict that comes from the interval of the difference."""
+    ours = j["by"]["ours"]["mean_miss"]
+    parts = []
+    for name, words in RIVALS.items():
+        low, high = j["by"][name]["worse_than_ours_95"]
+        verdict = "worse" if low > 0 else "better" if high < 0 else "no clear difference"
+        parts.append(f"assuming that {words} misses by {j['by'][name]['mean_miss']:.2f} ({verdict})")
+    return f"shelf prices miss by {ours:.2f} points; {parts[0]}, and that {parts[1].removeprefix('assuming that ')}."
+
+
+def _loses(ours: dict, rival: dict) -> str:
+    return "loses to" if ours["mean_miss"] > rival["mean_miss"] else "beats"
 
 
 def _ends(pair: list[float]) -> str:

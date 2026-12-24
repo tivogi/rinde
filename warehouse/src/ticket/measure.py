@@ -34,7 +34,9 @@ class Shelf:
     food: str
     panel: Panel
     with_promo: np.ndarray
-    early: np.ndarray
+    early: np.ndarray  # only the first 15 days of each month, like the next two
+    early_branches: np.ndarray
+    early_doubtful: np.ndarray
     doubtful: np.ndarray
 
 
@@ -67,10 +69,21 @@ def read(con: duckdb.DuckDBPyConnection) -> tuple[list[str], list[Shelf]]:
             out[part["row"]] = part[name].rank("dense").to_numpy()
             return out
 
-        branches = np.nanmax(grid("branches"), axis=1)
+        branches = np.nan_to_num(grid("branches"))
         doubtful = np.nan_to_num(grid("doubtful")) > 0
         panel = Panel(grid("regular"), label("retailer"), label("code"), branches)
-        shelves.append(Shelf(region, food, panel, grid("with_promo"), grid("early"), doubtful))
+        shelves.append(
+            Shelf(
+                region,
+                food,
+                panel,
+                grid("with_promo"),
+                grid("early"),
+                np.nan_to_num(grid("early_branches")),
+                np.nan_to_num(grid("early_doubtful")) > 0,
+                doubtful,
+            )
+        )
     return months, shelves
 
 
@@ -94,7 +107,7 @@ def _changes(shelf: Shelf) -> dict[str, np.ndarray]:
         out["matched"][m] = matched(trusted, equal, m)
         out["with_doubtful"][m] = movement(shelf.panel, everything, m)
         half = trusted.price.copy()
-        half[:, m] = np.where(shelf.doubtful[:, m], np.nan, shelf.early[:, m])
+        half[:, m] = np.where(shelf.early_doubtful[:, m], np.nan, shelf.early[:, m])
         first = replace(trusted, price=half)
         out["early"][m] = movement(first, equal_weights(first), m)
         for d, weight in enumerate(drawn):
@@ -117,9 +130,10 @@ def _second(shelf: Shelf) -> dict[str, np.ndarray]:
     # What was known on the 15th: the first half of the month over the months already published.
     out["second_early"] = np.full(months, np.nan)
     for m in range(1, months):
-        half = trusted.price[:, : m + 1].copy()
-        half[:, m] = np.where(shelf.doubtful[:, m], np.nan, shelf.early[:, m])
-        first = replace(trusted, price=half)
+        half, branches = trusted.price[:, : m + 1].copy(), trusted.branches[:, : m + 1].copy()
+        half[:, m] = np.where(shelf.early_doubtful[:, m], np.nan, shelf.early[:, m])
+        branches[:, m] = shelf.early_branches[:, m]
+        first = replace(trusted, price=half, branches=branches)
         out["second_early"][m] = chained(first, tag_weights(first))[m] - level[m - 1]
     return out
 

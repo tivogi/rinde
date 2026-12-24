@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { Receipt } from './basket.ts'
 import type { Index } from './data.ts'
 import type { Words, Writer } from './words.ts'
@@ -19,6 +20,7 @@ const time = (day: string) => Date.parse(`${day}T12:00:00Z`)
 
 /** The cart moves over real dates, so months without data leave a hole. It stays in view while prices do. */
 export function Timeline({ index, from, month, receipts, names, t, w, onMonth, onReplay }: Props) {
+  const track = useRef<HTMLDivElement>(null)
   const last = index.months.length - 1
   const days = index.months.map((m) => time(m.day))
   const start = days[from]!
@@ -32,11 +34,33 @@ export function Timeline({ index, from, month, receipts, names, t, w, onMonth, o
   const paid = receipts.filter((r) => r.now > 0)
   const cheap = paid.reduce<Receipt | null>((a, b) => (!a || b.now < a.now ? b : a), null)
   const dear = paid.reduce<Receipt | null>((a, b) => (!a || b.now > a.now ? b : a), null)
+  const current = index.months[month]!
+
+  /**
+   * The month whose mark is nearest to the pointer. The marks are at their real dates, which no range input
+   * can do, so the input below only serves the keyboard and whoever listens to the page.
+   */
+  const point = (x: number) => {
+    const box = track.current!.getBoundingClientRect()
+    const wanted = ((x - box.left) / box.width) * 100
+    let best = from
+    for (let i = from; i <= last; i++) if (Math.abs(at(i) - wanted) < Math.abs(at(best) - wanted)) best = i
+    if (best !== month) onMonth(best)
+  }
 
   return (
-    <div className="week">
+    <section className="week" aria-label={t.timeline}>
       <div className="road">
-        <div className="track">
+        <div
+          className="track"
+          ref={track}
+          onPointerDown={(e) => {
+            if (e.button) return
+            e.currentTarget.setPointerCapture(e.pointerId)
+            point(e.clientX)
+          }}
+          onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && point(e.clientX)}
+        >
           <svg className="way" aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none">
             {holes.map((i) => (
               <rect key={i} x={at(i - 1)} width={at(i) - at(i - 1)} y="0" height="10" />
@@ -63,7 +87,7 @@ export function Timeline({ index, from, month, receipts, names, t, w, onMonth, o
             max={last}
             value={month}
             aria-label={t.timeline}
-            aria-valuetext={w.month(index.months[month]!.month)}
+            aria-valuetext={w.month(current.month)}
             onChange={(e) => onMonth(Number(e.target.value))}
           />
         </div>
@@ -76,16 +100,15 @@ export function Timeline({ index, from, month, receipts, names, t, w, onMonth, o
         </div>
       </div>
       <div className="where">
-        <p className="now">{w.month(index.months[month]!.month)}</p>
+        <p className="now">
+          {w.month(current.month)} <small>{t.dayOf(w.dayOfMonth(current.day))}</small>
+        </p>
         {cheap && dear ? (
-          <p>
-            <b>{w.money(cheap.now)}</b> {names[cheap.shop]}
-            {dear.now > cheap.now ? (
-              <>
-                <br />
-                <b>+{w.money(dear.now - cheap.now)}</b> {names[dear.shop]}
-              </>
-            ) : null}
+          <p className="ends">
+            <span>
+              {names[cheap.shop]}, <b>{w.money(cheap.now)}</b>
+            </span>
+            {dear.now > cheap.now ? <span>{t.dearer(names[dear.shop]!, w.money(dear.now - cheap.now))}</span> : null}
           </p>
         ) : null}
         <button type="button" onClick={onReplay} aria-label={t.replay} title={t.replay}>
@@ -94,6 +117,6 @@ export function Timeline({ index, from, month, receipts, names, t, w, onMonth, o
           </svg>
         </button>
       </div>
-    </div>
+    </section>
   )
 }

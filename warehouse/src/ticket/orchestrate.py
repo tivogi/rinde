@@ -1,6 +1,8 @@
 """The daily run in Dagster: uv run --group orchestrate dagster dev -m ticket.orchestrate
 
-The collector is outside on purpose. If anything here breaks, tomorrow's prices are saved all the same.
+It runs at 20:30 while that process is open, and nobody opens it by itself. After days without it, the
+next run builds every day it missed. The collector is outside on purpose: it is a task of the operating
+system, so if anything here breaks or is closed, tomorrow's prices are saved all the same.
 """
 
 import os
@@ -42,8 +44,8 @@ def collector_is_alive() -> dg.AssetCheckResult:
 
 @dbt_assets(manifest=project.manifest_path)
 def models(context: dg.AssetExecutionContext, dbt: DbtCliResource):
-    window = daily.window(daily.saved_days(RAW), daily.modelled_days(cli.DATABASE))
-    context.log.info(f"New days: {window or 'none'}")
+    window = daily.window(daily.saved_editions(RAW), daily.modelled_editions(cli.DATABASE))
+    context.log.info(f"New or corrected days: {window or 'none'}")
     yield from dbt.cli(["build", *window], context=context).stream()
 
 
@@ -61,11 +63,17 @@ def page_data() -> dg.MaterializeResult:
 
 
 everything = dg.define_asset_job("daily", selection=dg.AssetSelection.all())
+evening = dg.ScheduleDefinition(
+    job=everything,
+    cron_schedule="30 20 * * *",
+    execution_timezone=ZONE,
+    default_status=dg.DefaultScheduleStatus.RUNNING,
+)
 
 defs = dg.Definitions(
     assets=[saved, models, page_data],
     asset_checks=[collector_is_alive],
     jobs=[everything],
-    schedules=[dg.ScheduleDefinition(job=everything, cron_schedule="30 20 * * *", execution_timezone=ZONE)],
+    schedules=[evening],
     resources={"dbt": DbtCliResource(project_dir=project)},
 )

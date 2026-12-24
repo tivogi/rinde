@@ -1,4 +1,4 @@
-import { useDeferredValue, useState } from 'react'
+import { useDeferredValue, useEffect, useState } from 'react'
 import { bars } from './barcode.ts'
 import { type Basket, priceAt } from './basket.ts'
 import type { Aisle, Index, Shop } from './data.ts'
@@ -7,6 +7,8 @@ import { content } from './unit.ts'
 import type { Words, Writer } from './words.ts'
 
 const AISLES: Aisle[] = ['pantry', 'fresh', 'sweets', 'drinks', 'cleaning', 'care']
+/** Products shown before asking for the rest: four rows on a phone, three on a wide screen. */
+const FEW = () => (matchMedia('(max-width: 47.5rem)').matches ? 8 : 18)
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 interface Props {
@@ -25,9 +27,11 @@ interface Props {
 export function Shelf({ index, shop, basket, from, month, promo, lang, t, w, onChange }: Props) {
   const [aisle, setAisle] = useState<Aisle | 'yours'>('pantry')
   const [text, setText] = useState('')
+  const [whole, setWhole] = useState(false)
   const wanted = plain(useDeferredValue(text).trim())
   const all = index.products.map((_, i) => i)
-  const shown = wanted
+  useEffect(() => setWhole(false), [aisle, wanted])
+  const found = wanted
     ? all.filter((i) => {
         const p = index.products[i]!
         const label = plain(`${p.es} ${p.en} ${p.size}`)
@@ -36,6 +40,10 @@ export function Shelf({ index, shop, basket, from, month, promo, lang, t, w, onC
     : aisle === 'yours'
       ? [...basket.keys()].sort((a, b) => a - b)
       : all.filter((i) => index.products[i]!.aisle === aisle)
+
+  const few = FEW()
+  /** Hiding two or three would cost a tap and save nothing. */
+  const shown = whole || found.length <= few + 3 ? found : found.slice(0, few)
 
   const put = (product: number, units: number) => {
     const next = new Map(basket)
@@ -126,7 +134,13 @@ export function Shelf({ index, shop, basket, from, month, promo, lang, t, w, onC
             )
           })}
         </ul>
-      ) : (
+      ) : null}
+      {shown.length < found.length ? (
+        <button type="button" className="solid more" onClick={() => setWhole(true)}>
+          {t.showAll(found.length)}
+        </button>
+      ) : null}
+      {found.length ? null : (
         <p className="nothing">{wanted ? t.nothing(text.trim()) : `${t.empty} ${t.emptyHelp}`}</p>
       )}
     </div>

@@ -101,3 +101,33 @@ Everything was computed again with the same rules. No rule of the comparison was
 | Monthly change of all packaged food, second version | 0.38 | 0.37 |
 
 No conclusion changed. The estimate of December 2026 was committed before the fix and stays as it was written.
+
+---
+
+# Three more mistakes, found by a review from outside
+
+Written on 24 December 2026, after all the results above. The first one broke our own rule that no month sees the future, and the second one favoured us.
+
+1. **The future was in the weights.** A price tag counts once per branch, and the number of branches of a product was taken over the whole period, so the weight of a month knew later months. Now it is the count of that same month. The estimate made on the 15th had the same fault inside the month: it used the branches of all its days. Now it sees the days up to the 15th.
+2. **One rival had a handicap.** "It repeats" needs the previous change of the same length. When our archive did not have it, the row was left out, although INDEC did publish it. Now the rival uses the whole official series, as anybody could.
+3. **Branches were lost.** The records that one retailer breaks in lines were dropped. The 2,651 of them came back whole, and a branch with a wrong province now takes the one of its neighbours.
+
+The way of telling the result also changed, and always to a harder one:
+
+- **Level.** The headline was the usual gap of each good over all its months. Gaps of opposite sign cancel out there. Now it is the gap of one good in one month.
+- **Intervals.** They drew goods again. Now they also draw runs of months, because two three-month changes that overlap are nearly the same evidence twice.
+- **Food and the rest.** They were together. Apart, the advantage is in the food.
+
+| | Before | After |
+|---|---:|---:|
+| Prices used | 1,306,920,333 | 1,316,159,979 |
+| Gap in price, the way it was told before | 4.5% | 5.5% |
+| Gap in price, one good in one month | not told | 6.4% |
+| One-month change of each good, mean miss (everything rises alike) | 1.67 (1.60) | 1.72 (1.62) |
+| Three-month change | 2.56 (3.35) | 2.71 (3.42) |
+| Twelve-month change | 4.85 (9.30) | 4.94 (10.85) |
+| Three-month change, food only | not told | 2.65 (3.67) |
+| Three-month change, cleaning, care and alcohol | not told | 2.85 (2.89) |
+| Monthly change of all packaged food, second version | 0.37 | 0.38 |
+
+The rows of the longer changes are not the same before and after, because the rival now has its history. The rules that pick the products of each good did not change: the gap in price moved because each month now weighs its own branches. The advantage over three months stays, it is smaller than it looked, and it belongs to the food. The estimate of December 2026 was committed before all of this and stays as it was written.

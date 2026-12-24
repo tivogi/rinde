@@ -29,7 +29,7 @@ describe('address', () => {
     expect(write(c, index)).toBe('?l=es')
   })
   it('comes back the same', () => {
-    const c = { ...read('', index, 'en'), basket: new Map([[3, 2], [50, 1]]), month: 4, from: 2, promo: true, region: 'Cuyo', shop: '9-1' }
+    const c = { ...read('', index, 'en'), basket: new Map([[3, 2], [50, 1]]), month: 4, from: 2, promo: true, region: 'Cuyo', shop: '9-1', town: 'Morón' }
     expect(read(write(c, index), index, 'es')).toEqual(c)
   })
   it('keeps an empty basket empty', () => {

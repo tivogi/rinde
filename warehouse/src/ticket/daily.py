@@ -1,5 +1,6 @@
-"""The run of every day: which days are new, whether they are recent, and the models they need."""
+"""The run of every day: which days are new or corrected, whether they are recent, and what to build."""
 
+import json
 import re
 from datetime import date, timedelta
 from pathlib import Path
@@ -19,21 +20,31 @@ def silence(days: list[date], today: date) -> int:
     return (today - days[-1]).days if days else 999
 
 
-def modelled_days(database: Path) -> set[date]:
+def saved_editions(raw: Path) -> dict[date, str]:
+    """The edition of each saved day. The source sometimes publishes a day again, corrected."""
+    return {
+        day: json.loads((raw / f"date={day}" / "manifest.json").read_text("utf-8"))["published"]
+        for day in saved_days(raw)
+    }
+
+
+def modelled_editions(database: Path) -> dict[date, str]:
+    """The edition of each day that is behind the shelf."""
     if not database.exists():
-        return set()
+        return {}
     with duckdb.connect(str(database), read_only=True) as con:
         exists = con.sql(
-            "select count(*) from information_schema.tables where table_name = 'int_shelf'"
+            "select count(*) from information_schema.tables where table_name = 'int_days'"
         ).fetchall()[0][0]
-        return (
-            {row[0] for row in con.sql("select distinct day from int_shelf").fetchall()} if exists else set()
-        )
+        return dict(con.sql("select day, edition from int_days").fetchall()) if exists else {}
 
 
-def window(saved: list[date], modelled: set[date]) -> list[str]:
-    """The arguments that make dbt build every missing day, and no other. Building a day again is harmless."""
-    missing = [d for d in saved if d not in modelled]
-    if not missing:
+def window(saved: dict[date, str], modelled: dict[date, str]) -> list[str]:
+    """The arguments that make dbt build from the first day that is new or corrected to the last one.
+
+    Days in between are built again, which changes nothing.
+    """
+    due = sorted(d for d, edition in saved.items() if modelled.get(d) != edition)
+    if not due:
         return []
-    return ["--event-time-start", str(missing[0]), "--event-time-end", str(missing[-1] + timedelta(days=1))]
+    return ["--event-time-start", str(due[0]), "--event-time-end", str(due[-1] + timedelta(days=1))]

@@ -25,19 +25,20 @@ def run(database: Path, indec: Path) -> dict:
         months, shelves = measure.read(con)
         facts = describe(con)
         _, found = goods.read(con, published_goods(indec))
+        foods = {g for (g,) in con.sql("select good from goods where kind = 'food'").fetchall()}
     return _plain(
         {
             **facts,
             "official_until": official.months[-1],
             "official_misfit_percent": official.misfit,
             "packaged_share_of_food": packaged_share(official),
-            "goods": one_by_one(found, months, official),
+            "goods": one_by_one(found, months, official, foods),
             "index": whole(months, shelves, official),
         }
     )
 
 
-def one_by_one(found: list[goods.Good], months: list[str], official: Official) -> dict:
+def one_by_one(found: list[goods.Good], months: list[str], official: Official, foods: set[str]) -> dict:
     """The second round: each good against its official price."""
     packaged = np.full(len(months), np.nan)
     packaged[0] = 0.0
@@ -61,10 +62,15 @@ def one_by_one(found: list[goods.Good], months: list[str], official: Official) -
         "price": goods.level_gap(gba),
         "change": {
             place: {
-                str(span): goods.judge(goods.compare(chosen, months, span, packaged), RIVALS)
+                str(span): goods.judge(goods.compare(chosen, months, span, packaged), RIVALS, span)
                 for span in SPANS
             }
-            for place, chosen in (("GBA", gba), ("other_regions", rest))
+            for place, chosen in (
+                ("GBA", gba),
+                ("foods", [g for g in gba if g.good in foods]),
+                ("other_goods", [g for g in gba if g.good not in foods]),
+                ("other_regions", rest),
+            )
         },
         "whole_period": {
             "since": SINCE,
@@ -76,9 +82,9 @@ def one_by_one(found: list[goods.Good], months: list[str], official: Official) -
         "forecast": [
             {
                 "month": months[-1],
+                "since": months[last],
                 "good": g.good,
-                "price": g.ours[-1],
-                "change": goods.percent(g.index[-1] - g.index[-2]),
+                "change": goods.percent(g.index[-1] - g.index[last]),
                 "last_official": g.official[last],
             }
             for g in gba
@@ -107,8 +113,10 @@ def whole(months: list[str], shelves: list[measure.Shelf], official: Official) -
         series[name] = _judge(estimate, truth, apart)
     for name, draws in (("regular", "draws"), ("second", "second_draws")):
         many = measure.combine(found, official, months, draws)[:, at]
-        for row, ends in zip(rows, np.nanquantile(many, (0.025, 0.975), axis=0).T, strict=True):
-            row[f"{name}_95"] = ends
+        ends = np.nanquantile(many, (0.025, 0.975), axis=0)
+        for row, pair in zip(rows, ends.T, strict=True):
+            row[f"{name}_95"] = pair
+        series[name]["official_inside_95"] = int(((ends[0] <= truth) & (truth <= ends[1])).sum())
     rivals = {}
     for name, count in (("repeat_last_month", 1), ("mean_of_three", 3)):
         estimate = np.array([rival(official, months[i - 1], months[i], count) for i in at])
@@ -150,8 +158,10 @@ def _judge(estimate: np.ndarray, truth: np.ndarray, apart: np.ndarray) -> dict:
 
 
 def describe(con: duckdb.DuckDBPyConnection) -> dict:
-    days, prices = con.sql("select count(distinct day), sum(prices) from mart_coverage").fetchall()[0]
-    return {"days": days, "prices": int(prices)}
+    days, last, prices = con.sql(
+        "select count(distinct day), max(day), sum(prices) from mart_coverage"
+    ).fetchall()[0]
+    return {"days": days, "last_day": str(last), "prices": int(prices)}
 
 
 def packaged_share(official: Official) -> float:

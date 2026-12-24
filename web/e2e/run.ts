@@ -19,6 +19,7 @@ const gba = load<Region>('gba')
 const LAST = index.months.length - 1
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 const digits = (s: string) => Number(s.replace(/[^\d]/g, ''))
+const pesos = (n: number) => `$${new Intl.NumberFormat('es-AR').format(n)}`
 
 interface Visit {
   page: Page
@@ -45,7 +46,7 @@ async function visit(browser: Browser, query = '?l=es&still', options: BrowserCo
 async function settled(page: Page) {
   await page.evaluate(() => document.fonts.ready)
   const sizes = () =>
-    page.locator('.strip .ink').evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().height)).join())
+    page.locator('.strip .paper').evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().height)).join())
   let before = ''
   for (let quiet = 0; quiet < 3; ) {
     await page.waitForTimeout(150)
@@ -59,9 +60,10 @@ const strips = (page: Page) =>
     all.map((s) => ({
       shop: s.querySelector('.tag b')!.textContent!.replace('\u200b', ''),
       total: s.querySelector('.sum b')?.textContent ?? '0',
-      height: s.querySelector('.ink')!.getBoundingClientRect().height,
-      red: s.querySelector('.added') ? getComputedStyle(s.querySelector('.added')!).clipPath : '',
-      lines: s.querySelectorAll('.ink:not(.added) .line').length,
+      height: s.querySelector('.paper')!.getBoundingClientRect().height,
+      white: [...s.querySelectorAll('.was .line span:last-child')].map((e) => e.textContent!),
+      red: [...s.querySelectorAll('.added .line span:last-child')].map((e) => e.textContent!),
+      rose: s.querySelector('.sum .up')?.textContent ?? null,
     })),
   )
 
@@ -75,8 +77,14 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
       const shop = gba.shops.find((x) => x.name === s.shop)!
       const sum = index.products.reduce((a, p, i) => a + p.start * (shop.regular[LAST]![i] ?? 0), 0)
       assert.equal(digits(s.total), sum, s.shop)
-      assert.equal(s.lines, index.products.filter((p) => p.start).length)
+      // White and red are the parts of that total, product by product.
+      assert.equal([...s.white, ...s.red].reduce((a, v) => a + digits(v), 0), sum, `the parts of ${s.shop}`)
     }
+    // The sentence compares the same supermarkets on both dates: those that already had prices.
+    const both = seen.filter((s) => s.rose).map((s) => digits(s.total))
+    const said = await page.locator('.say').innerText()
+    assert.ok(said.includes(`de ${pesos(Math.min(...both))} a ${pesos(Math.max(...both))}`), said)
+    for (const s of seen.filter((x) => !x.rose)) assert.ok((await page.locator('.late').innerText()).includes(s.shop))
     const totals = seen.map((s) => digits(s.total))
     assert.deepEqual(totals, [...totals].sort((a, b) => a - b), 'cheapest first')
     assert.deepEqual([asked, errors], [[], []])
@@ -118,6 +126,43 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
     return 'ok'
   },
 
+  async 'every mark of the road answers with its own month'(browser) {
+    let marks = 0
+    for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]] as const) {
+      const { page } = await visit(browser, '?l=es&still', { viewport: { width, height } })
+      await settled(page)
+      const road = (await page.locator('.track').boundingBox())!
+      const ticks = await page.locator('.tick').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().x + 1))
+      const top = (await page.locator('.rail').boundingBox())!.y
+      for (const [i, x] of ticks.entries()) {
+        const month = `${width}: ${index.months[i]!.month}`
+        await page.mouse.click(x, road.y + road.height / 2)
+        assert.equal(await page.locator('.track input').inputValue(), `${i}`, month)
+        assert.equal((await page.locator('.rail').boundingBox())!.y, top, `${month} makes the receipts jump`)
+        marks++
+      }
+    }
+    return `${marks} marks`
+  },
+
+  async 'the cart is in view with the receipts, and never over them on a low screen'(browser) {
+    for (const [width, height] of [[1440, 900], [1366, 768], [768, 1024], [390, 844]] as const) {
+      const { page } = await visit(browser, '?l=es&still', { viewport: { width, height } })
+      const week = (await page.locator('.week').boundingBox())!
+      assert.ok(Math.abs(week.y + week.height - height) < 1, `${width}x${height}`)
+    }
+    for (const [width, height] of [[640, 400], [667, 375], [740, 360], [844, 390]] as const) {
+      const { page } = await visit(browser, '?l=es&still', { viewport: { width, height } })
+      await settled(page)
+      const week = (await page.locator('.week').boundingBox())!
+      const sums = await page
+        .locator('.strip .sum')
+        .evaluateAll((all) => Math.max(...all.map((e) => e.getBoundingClientRect().bottom)))
+      assert.ok(week.y >= sums, `${width}x${height}: ${week.y} against ${sums}`)
+    }
+    return '8 screens'
+  },
+
   async 'the cart fills, empties, and travels in the address'(browser) {
     const { page, errors } = await visit(browser)
     await page.getByRole('searchbox', { name: 'Buscar un producto' }).fill('fideos')
@@ -157,8 +202,14 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
     await page.locator('.places').scrollIntoViewIfNeeded()
     await page.waitForSelector('.best li')
     const totals = async () => (await page.locator('.best li .v').allInnerTexts()).map(digits)
+    // Those with the whole cart, cheapest first, and then the estimates.
+    const guessed = (await page.locator('.best li').allInnerTexts()).map((r) => /Estimado/.test(r))
+    assert.deepEqual(guessed, [...guessed].sort((a, b) => Number(a) - Number(b)))
     const all = await totals()
-    assert.deepEqual(all, [...all].sort((a, b) => a - b))
+    for (const kind of [false, true]) {
+      const part = all.filter((_, i) => guessed[i] === kind)
+      assert.deepEqual(part, [...part].sort((a, b) => a - b))
+    }
     await page.getByRole('combobox', { name: 'Tu localidad o barrio' }).fill('moron')
     await page.getByRole('heading', { name: /km de Morón/ }).waitFor()
     assert.ok((await page.locator('.best li').count()) >= 3)
@@ -188,6 +239,24 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
     return 'recovered'
   },
 
+  async 'a region that does not load leaves the page as it was'(browser) {
+    const { page } = await visit(browser)
+    let broken = true
+    const other = index.regions[1]!
+    await page.route(`**/${other.file}.json`, (r) => (broken ? r.abort() : r.continue()))
+    const before = await page.locator('.say').innerText()
+    const pick = page.getByRole('combobox', { name: 'Región' })
+    await pick.selectOption(other.id)
+    await page.getByText(`No pudimos cargar los precios de ${other.es}`).waitFor()
+    assert.equal(await page.locator('.say').innerText(), before)
+    assert.equal(await pick.inputValue(), index.regions[0]!.id)
+    broken = false
+    await page.getByRole('button', { name: 'Probar otra vez' }).click()
+    await page.waitForFunction((r) => new URLSearchParams(location.search).get('r') === r, other.file)
+    assert.notEqual(await page.locator('.say').innerText(), before)
+    return other.es
+  },
+
   async 'an accessibility review finds nothing, in both languages'(browser) {
     const found: string[] = []
     for (const [l, width] of [['es', 1440], ['en', 390]] as const) {
@@ -204,15 +273,22 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
     return 'axe, 0 violations'
   },
 
-  async 'nothing overflows, in every region and on seven screens'(browser) {
-    const sizes = [[1440, 900], [1920, 1080], [1024, 768], [768, 1024], [390, 844], [320, 568], [844, 390]] as const
+  async 'nothing overflows, in every region, on seven screens and with letters twice as big'(browser) {
+    const sizes: [number, number, number?][] = [
+      [1440, 900], [1920, 1080], [1024, 768], [768, 1024], [390, 844], [320, 568], [844, 390],
+      [1440, 900, 32], [390, 844, 32],
+    ]
     const wrong: string[] = []
     await Promise.all(
-      sizes.map(async ([width, height], i) => {
+      sizes.map(async ([width, height, letters], i) => {
         for (const l of ['es', 'en']) {
           for (const r of index.regions.filter((_, k) => k === 0 || k === 1 + (i % 5))) {
             const { page } = await visit(browser, `?l=${l}&r=${r.file}&still&s=x`, { viewport: { width, height } })
             await page.waitForSelector('.strip')
+            if (letters) {
+              const session = await page.context().newCDPSession(page)
+              await session.send('Page.setFontSizes', { fontSizes: { standard: letters } })
+            }
             await page.locator('.proof').scrollIntoViewIfNeeded()
             await settled(page)
             const found = await page.evaluate(() => {
@@ -227,7 +303,7 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
               }
               return out.slice(0, 4)
             })
-            wrong.push(...found.map((f) => `${width}x${height} ${l} ${r.file} ${f}`))
+            wrong.push(...found.map((f) => `${width}x${height}${letters ? ' twice' : ''} ${l} ${r.file} ${f}`))
             await page.context().close()
           }
         }
@@ -243,7 +319,8 @@ const server = await preview({
   root: new URL('..', import.meta.url).pathname.replace(/^\/(\w:)/, '$1'),
   preview: { port: PORT, strictPort: true },
 })
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined })
+// The page has no 3D, so the check does not need a graphics card.
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--disable-gpu'] })
 const failed = (
   await Promise.all(
     Object.entries(checks)

@@ -13,6 +13,8 @@ export interface Choice {
   promo: boolean
   /** The shop of the large receipt, or null for the cheapest. */
   shop: string | null
+  /** The town the map looks at, or null for the whole region. */
+  town: string | null
 }
 
 export const MOST_UNITS = 24
@@ -41,6 +43,7 @@ export function read(search: string, index: Index, browser: string): Choice {
     month: Math.max(from, month('m', last)),
     promo: q.get('p') === '1',
     shop: q.get('s'),
+    town: q.get('t'),
   }
 }
 
@@ -65,6 +68,7 @@ export function write(choice: Choice, index: Index): string {
   if (choice.month !== last) q.set('m', index.months[choice.month]!.month)
   if (choice.promo) q.set('p', '1')
   if (choice.shop) q.set('s', choice.shop)
+  if (choice.town) q.set('t', choice.town)
   if (!same(choice.basket, opening(index))) {
     q.set('b', [...choice.basket].map(([p, n]) => index.products[p]!.code + (n > 1 ? `x${n}` : '')).join('_'))
   }

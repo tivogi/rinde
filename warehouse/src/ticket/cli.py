@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from ticket import evaluate, export, official, outline, publish, report
+from ticket import evaluate, export, forecast, official, outline, publish, report
 
 HERE = Path(__file__).resolve().parents[2]
 ROOT = HERE.parent
@@ -17,6 +17,7 @@ DATABASE = Path(os.environ.get("TICKET_DB", DATA / "ticket.duckdb"))
 INDEC = DATA / "indec"
 NUMBERS = ROOT / "docs" / "evaluation.json"
 PAGE = ROOT / "web" / "public" / "data"
+FORECASTS = ROOT / "forecasts"
 BUENOS_AIRES = ZoneInfo("America/Argentina/Buenos_Aires")
 
 
@@ -26,8 +27,9 @@ def main() -> None:
     commands.add_parser("official", help="download what INDEC publishes")
     commands.add_parser("evaluate", help="compare with INDEC and write the report")
     commands.add_parser("report", help="write the report again from the saved numbers")
-    commands.add_parser("forecast", help="save the estimate of the month INDEC has not published")
-    commands.add_parser("export", help="write the files of the page")
+    commands.add_parser("forecast", help="save the estimate of a month INDEC has not published, only once")
+    page = commands.add_parser("export", help="write the files of the page")
+    page.add_argument("--accept", action="store_true", help="publish even if the guard finds it strange")
     commands.add_parser("outline", help="download the outline of the country for the map")
     chosen = parser.parse_args()
     {
@@ -35,7 +37,7 @@ def main() -> None:
         "evaluate": run_evaluation,
         "report": write_report,
         "forecast": save_forecast,
-        "export": write_page,
+        "export": lambda: write_page(chosen.accept),
         "outline": lambda: outline.write(
             ROOT / "data" / "natural-earth" / "provinces.geojson",
             PAGE / "outline.json",
@@ -63,36 +65,22 @@ def write_report() -> None:
 
 
 def save_forecast() -> None:
-    """One file per month. It is committed before INDEC publishes, and the date of the commit proves it."""
     numbers = json.loads(NUMBERS.read_text("utf-8"))
-    for whole in numbers["index"]["forecast"]:
-        month = whole["month"]
-        path = ROOT / "forecasts" / f"{month}.json"
-        path.parent.mkdir(exist_ok=True)
-        content = {
-            "month": month,
-            "written": f"{datetime.now(BUENOS_AIRES):%Y-%m-%d}",
-            "packaged_food_percent": whole["change"],
-            "packaged_food_percent_95": whole["change_95"],
-            "goods_gba": [
-                {
-                    "good": g["good"],
-                    "change_percent": g["change"],
-                    "price": round(g["last_official"] * (1 + g["change"] / 100), 2),
-                }
-                for g in numbers["goods"]["forecast"]
-                if g["month"] == month
-            ],
-        }
-        path.write_text(json.dumps(content, indent=1) + "\n", "utf-8", newline="\n")
+    for line in forecast.save(numbers, FORECASTS, datetime.now(BUENOS_AIRES).date()):
+        print(line)
 
 
-def write_page() -> None:
-    """Writes the files aside, checks them against the live ones and only then changes them."""
+def write_page(accept: bool = False) -> None:
+    """Writes the files aside, checks them against the live ones and only then changes them.
+
+    `accept` is for a person who looked at what the guard found and knows that it is real.
+    """
     numbers = json.loads(NUMBERS.read_text("utf-8"))
     aside = ROOT / "data" / "page"
-    export.export(DATABASE, numbers, ROOT / "data" / "georef" / "localidades.csv", ROOT / "contracts", aside)
-    publish.swap(aside, PAGE)
+    towns = ROOT / "data" / "georef" / "localidades.csv"
+    export.export(DATABASE, numbers, forecast.newest(FORECASTS), towns, ROOT / "contracts", aside)
+    for problem in publish.swap(aside, PAGE, accept):
+        print(f"accepted: {problem}")
 
 
 def _table(path: Path) -> list[dict[str, str]]:

@@ -24,7 +24,9 @@ ENOUGH_BRANCHES = 3
 LARGEST = 65_535  # pesos that fit in two bytes
 
 
-def export(database: Path, evaluation: dict, towns: Path, contracts: Path, out: Path) -> None:
+def export(
+    database: Path, evaluation: dict, promise: dict | None, towns: Path, contracts: Path, out: Path
+) -> None:
     out.mkdir(parents=True, exist_ok=True)
     with duckdb.connect(str(database), read_only=True) as con:
         index = catalogue(con)
@@ -40,7 +42,8 @@ def export(database: Path, evaluation: dict, towns: Path, contracts: Path, out: 
     _write(out / "index.json", index, contracts / "index.schema.json")
     _write(out / "branches.json", branches, contracts / "branches.schema.json")
     (out / "branches.bin").write_bytes(prices.astype("<u2").tobytes())
-    _write(out / "evidence.json", evidence(evaluation, goods), contracts / "evidence.schema.json")
+    proof = evidence(evaluation, promise, goods)
+    _write(out / "evidence.json", proof, contracts / "evidence.schema.json")
 
 
 def catalogue(con: duckdb.DuckDBPyConnection) -> dict:
@@ -157,8 +160,12 @@ def branches_of(
     usual = np.nanmedian(np.where(prices[0] > 0, prices[0], np.nan), axis=0)
     wrong = (prices[0] > usual * 5) | ((prices[0] > 0) & (prices[0] < usual / 5)) | (prices[0] > LARGEST)
     prices[:, wrong] = 0
+    days = dict(
+        con.sql("select banner, max(day)::varchar from mart_branch_ticket group by banner").fetchall()
+    )
     return {
         "shops": [names[k] for k in kinds],
+        "days": [days[k] for k in kinds],
         "towns": towns,
         "regions": regions,
         "misplaced": everybody - len(rows),
@@ -176,16 +183,21 @@ def branches_of(
     }, prices
 
 
-def evidence(evaluation: dict, names: dict[str, tuple[str, str]]) -> dict:
+def evidence(evaluation: dict, promise: dict | None, names: dict[str, tuple[str, str]]) -> dict:
     goods, index = evaluation["goods"], evaluation["index"]
     gaps = {g["good"]: g["gap"] for g in goods["price"]["goods"]}
-    three = goods["change"]["GBA"]["3"]["by"]
+
+    def change(what: str, span: str) -> dict[str, float]:
+        return {n: j["mean_miss"] for n, j in goods["change"][what][span]["by"].items()}
+
     return {
         "since": goods["whole_period"]["since"],
         "until": goods["whole_period"]["until"],
-        "price_gap": goods["price"]["median_gap"],
-        "goods_within_10": goods["price"]["within_10_percent"],
-        "three_months": {n: three[n]["mean_miss"] for n in three},
+        "price_gap": goods["price"]["one_month"]["median_gap"],
+        "within_10": goods["price"]["one_month"]["within_10_percent"],
+        "one_month": change("GBA", "1"),
+        "foods": change("foods", "3"),
+        "other_goods": change("other_goods", "3"),
         "whole_index": {
             "ours": index["series"]["second"]["mean_miss"],
             "repeat": index["rivals"]["repeat_last_month"]["mean_miss"],
@@ -200,16 +212,20 @@ def evidence(evaluation: dict, names: dict[str, tuple[str, str]]) -> dict:
             }
             for g in sorted(goods["whole_period"]["goods"], key=lambda g: -g["official"])
         ],
-        "forecast": [
-            {
-                "month": f["month"],
-                "es": names[f["good"]][0],
-                "en": names[f["good"]][1],
-                "price": round(f["last_official"] * (1 + f["change"] / 100)),
-                "change": f["change"],
-            }
-            for f in goods["forecast"]
-        ],
+        "forecast": promise
+        and {
+            "month": promise["month"],
+            "written": promise["written"],
+            "goods": [
+                {
+                    "es": names[g["good"]][0],
+                    "en": names[g["good"]][1],
+                    "price": round(g["price"]),
+                    "change": g["change_percent"],
+                }
+                for g in promise["goods_gba"]
+            ],
+        },
     }
 
 

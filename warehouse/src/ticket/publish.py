@@ -2,28 +2,30 @@
 
 import json
 import shutil
+from datetime import date
 from pathlib import Path
 from statistics import median
 
 LOST_BRANCHES = 0.2
 JUMP = 0.2  # of the middle product of a shop, between two exports of the same month or the next one
+PATIENCE = 7  # days a shop may be silent before it leaves the page
 
 
 class Refused(Exception):
     """The new files stay aside, and the message says why."""
 
 
-def swap(new: Path, live: Path) -> None:
-    """Checks the new files against the live ones and takes their place."""
-    if (live / "index.json").exists():
-        problems = compare(_read(live), _read(new))
-        if problems:
-            raise Refused("; ".join(problems))
+def swap(new: Path, live: Path, accept: bool = False) -> list[str]:
+    """Checks the new files against the live ones and takes their place. Returns what was accepted."""
+    problems = compare(_read(live), _read(new)) if (live / "index.json").exists() else []
+    if problems and not accept:
+        raise Refused("; ".join(problems))
     live.mkdir(parents=True, exist_ok=True)
     for file in new.iterdir():
         shutil.copyfile(file, live / f"{file.name}.part")
     for file in new.iterdir():
         (live / f"{file.name}.part").replace(live / file.name)
+    return problems
 
 
 def compare(old: dict, new: dict) -> list[str]:
@@ -40,6 +42,9 @@ def compare(old: dict, new: dict) -> list[str]:
         shops = {s["id"]: s for s in new["regions"][region]["shops"]}
         for shop in content["shops"]:
             if shop["id"] not in shops:
+                silent = _days(new["index"]["updated"], next(d for d in reversed(shop["days"]) if d))
+                if silent <= PATIENCE:
+                    problems.append(f"{shop['name']} vanished from {region}")
                 continue
             was, now = shop["regular"][-1], shops[shop["id"]]["regular"][-1]
             ratios = [
@@ -50,6 +55,10 @@ def compare(old: dict, new: dict) -> list[str]:
             if len(ratios) >= 20 and abs(median(ratios) - 1) > JUMP:
                 problems.append(f"{shop['name']} in {region} moved {median(ratios) - 1:+.0%}")
     return problems
+
+
+def _days(now: str, then: str) -> int:
+    return (date.fromisoformat(now) - date.fromisoformat(then)).days
 
 
 def _read(folder: Path) -> dict:

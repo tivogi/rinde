@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 CATALOG_URL = "https://datos.produccion.gob.ar/api/3/action/package_show?id=sepa-precios"
 WEEKDAYS = {"lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"}
-# Kept by hand and for free by one person since August 2024. See docs/CREDITS.md.
+# Kept by hand and for free by one person since August 2024. See the README.
 HISTORY_URL = "https://raw.githubusercontent.com/catdevnull/sepa-precios-metadata/main/index.md"
 ENTRY = re.compile(r"^\* \S+, (\d\d)/(\d\d)/(\d{4})")
 LINK = re.compile(r"\((https://[^)\s]+\.tar\.zst)\)")

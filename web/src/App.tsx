@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { type Basket, compare, ranked, receipt, reported } from './basket.ts'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type Basket, compare, ranked, receipt } from './basket.ts'
 import { type Index, type Region, readIndex, readRegion } from './data.ts'
 import { Evidence } from './Evidence.tsx'
 import { Hanging } from './Hanging.tsx'
@@ -24,36 +24,40 @@ export function App() {
   const [choice, setChoice] = useState<Choice | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  /** A region that did not load. The page stays on the one it had. */
+  const [missing, setMissing] = useState<string | null>(null)
+  const wanted = useRef('')
 
   useEffect(() => {
     let alive = true
     setFailed(false)
-    readIndex().then(
-      (data) => {
-        if (!alive) return
-        setIndex(data)
-        setChoice(read(location.search, data, browserLang))
-      },
-      () => alive && setFailed(true),
-    )
+    const open = async () => {
+      const data = await readIndex()
+      const first = read(location.search, data, browserLang)
+      const prices = await readRegion(data.regions.find((r) => r.id === first.region)!.file)
+      if (!alive) return
+      setIndex(data)
+      setRegion(prices)
+      setChoice(first)
+    }
+    open().catch(() => alive && setFailed(true))
     return () => {
       alive = false
     }
   }, [attempt])
 
-  const file = index?.regions.find((r) => r.id === choice?.region)?.file
-  useEffect(() => {
-    if (!file) return
-    let alive = true
-    setFailed(false)
-    readRegion(file).then(
-      (data) => alive && setRegion(data),
-      () => alive && setFailed(true),
+  const goTo = (id: string) => {
+    wanted.current = id
+    setMissing(null)
+    readRegion(index!.regions.find((r) => r.id === id)!.file).then(
+      (prices) => {
+        if (wanted.current !== id) return
+        setRegion(prices)
+        setChoice((c) => c && { ...c, region: id, shop: null, town: null })
+      },
+      () => wanted.current === id && setMissing(id),
     )
-    return () => {
-      alive = false
-    }
-  }, [file, attempt])
+  }
 
   useEffect(() => {
     if (index && choice) history.replaceState(null, '', write(choice, index) + location.hash)
@@ -82,7 +86,7 @@ export function App() {
       </main>
     )
   }
-  return <Page index={index} region={region} choice={choice} setChoice={setChoice} />
+  return <Page index={index} region={region} choice={choice} setChoice={setChoice} missing={missing} onRegion={goTo} />
 }
 
 interface PageProps {
@@ -90,9 +94,11 @@ interface PageProps {
   region: Region
   choice: Choice
   setChoice: (change: (c: Choice | null) => Choice | null) => void
+  missing: string | null
+  onRegion: (id: string) => void
 }
 
-function Page({ index, region, choice, setChoice }: PageProps) {
+function Page({ index, region, choice, setChoice, missing, onRegion }: PageProps) {
   const { basket, from, month, promo, lang } = choice
   const t = WORDS[lang]
   const w = useMemo(() => writer(lang), [lang])
@@ -106,19 +112,10 @@ function Page({ index, region, choice, setChoice }: PageProps) {
 
   const comparison = useMemo(() => compare(region, basket, from, last, promo), [region, basket, from, last, promo])
   /** The order is that of the last month and stays put while the cart moves. */
-  const order = useMemo(
-    () =>
-      ranked(comparison.shops.map((s) => receipt(region, s, comparison.products, basket, from, last, promo))).map(
-        (r) => r.shop,
-      ),
+  const final = useMemo(
+    () => ranked(comparison.shops.map((s) => receipt(region, s, comparison.products, basket, from, last, promo))),
     [region, comparison, basket, from, last, promo],
   )
-  /** The dearest line goes first, in the same place in every shop, so the letters shrink on the way down. */
-  const sorted = useMemo(() => {
-    const cost = (p: number) =>
-      comparison.shops.reduce((sum, s) => sum + (reported(region.shops[s]!, last, p, promo) ?? 0), 0) * basket.get(p)!
-    return [...comparison.products].sort((a, b) => cost(b) - cost(a))
-  }, [region, comparison, basket, last, promo])
   const tallest = useMemo(() => {
     let most = 0
     for (const s of comparison.shops)
@@ -126,11 +123,11 @@ function Page({ index, region, choice, setChoice }: PageProps) {
         most = Math.max(most, receipt(region, s, comparison.products, basket, from, m, promo).now)
     return most
   }, [region, comparison, basket, from, last, promo])
-  const receipts = order.map((s) => receipt(region, s, sorted, basket, from, month, promo))
+  const receipts = final.map((r) => receipt(region, r.shop, comparison.products, basket, from, month, promo))
 
   const asked = region.shops.findIndex((s) => s.id === choice.shop)
   /** Without a choice, the cheapest shop whose growth can be told. */
-  const shop = asked >= 0 ? asked : (receipts.find((r) => r.before !== null)?.shop ?? order[0] ?? 0)
+  const shop = asked >= 0 ? asked : (receipts.find((r) => r.before !== null)?.shop ?? final[0]?.shop ?? 0)
   const regionName = index.regions.find((r) => r.id === choice.region)![lang]
 
   const setBasket = (next: Basket) => {
@@ -155,7 +152,7 @@ function Page({ index, region, choice, setChoice }: PageProps) {
               <div className="picks">
                 <label>
                   <span>{t.region}</span>
-                  <select value={choice.region} onChange={(e) => change({ region: e.target.value, shop: null })}>
+                  <select value={choice.region} onChange={(e) => onRegion(e.target.value)}>
                     {index.regions.map((r) => (
                       <option key={r.id} value={r.id}>
                         {r[lang]}
@@ -201,6 +198,14 @@ function Page({ index, region, choice, setChoice }: PageProps) {
                 ))}
               </div>
             </header>
+            {missing ? (
+              <p className="missing" role="alert">
+                {t.regionFailed(index.regions.find((r) => r.id === missing)![lang])}{' '}
+                <button type="button" className="link" onClick={() => onRegion(missing)}>
+                  {t.retry}
+                </button>
+              </p>
+            ) : null}
             <h1 id="title">{t.title}</h1>
             <Hanging
               index={index}
@@ -208,6 +213,7 @@ function Page({ index, region, choice, setChoice }: PageProps) {
               basket={basket}
               comparison={comparison}
               receipts={receipts}
+              final={final}
               tallest={tallest}
               from={from}
               month={month}
@@ -218,6 +224,17 @@ function Page({ index, region, choice, setChoice }: PageProps) {
               onReset={() => setBasket(opening(index))}
             />
           </section>
+          <Timeline
+            index={index}
+            from={from}
+            month={month}
+            receipts={receipts}
+            names={region.shops.map((s) => s.name)}
+            t={t}
+            w={w}
+            onMonth={setMonth}
+            onReplay={replay.start}
+          />
           <section className="build" aria-labelledby="build">
             <Shelf
               index={index}
@@ -246,32 +263,33 @@ function Page({ index, region, choice, setChoice }: PageProps) {
               onShop={(s) => change({ shop: region.shops[s]!.id })}
             />
           </section>
-          <Timeline
-            index={index}
-            from={from}
-            month={month}
-            receipts={receipts}
-            names={region.shops.map((s) => s.name)}
-            t={t}
-            w={w}
-            onMonth={setMonth}
-            onReplay={replay.start}
-          />
         </div>
-        <MapSection index={index} choice={choice} regionName={regionName} t={t} w={w} />
-        <Evidence updated={index.updated} lang={lang} t={t} w={w} />
+        <MapSection
+          index={index}
+          choice={choice}
+          regionName={regionName}
+          t={t}
+          w={w}
+          onTown={(town) => change({ town })}
+        />
+        <Evidence lang={lang} t={t} w={w} />
       </main>
       <footer className="fine">
         <h2>{t.small}</h2>
         <div>
           <p>{t.source(w.count(index.days_saved), w.count(index.prices_read), w.day(index.updated))}</p>
-          <p>{t.rules}</p>
-          <p>{t.gapNote}</p>
+          <p>
+            {t.rules} {t.offers}
+          </p>
+          <p>
+            {t.oneDay} {t.gapNote}
+          </p>
           <p>
             <strong>{t.notOfficial}</strong>
           </p>
+          <p>{t.mapNote}</p>
           <p>
-            {t.mapNote} {t.made}{' '}
+            <strong>{t.made}</strong>{' '}
             {import.meta.env.VITE_REPO ? <a href={import.meta.env.VITE_REPO}>{t.code}</a> : null}
           </p>
         </div>

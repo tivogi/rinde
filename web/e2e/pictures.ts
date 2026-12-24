@@ -6,12 +6,12 @@ import { preview } from 'vite'
 const PORT = 5194
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const server = await preview({ root: at('..'), preview: { port: PORT, strictPort: true } })
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined })
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--disable-gpu'] })
 
 const share = await browser.newPage({ viewport: { width: 1500, height: 788 }, deviceScaleFactor: 0.8 })
-await share.goto(`http://localhost:${PORT}/?l=en&still`)
+await share.goto(`http://localhost:${PORT}/?l=es&still`)
 await share.waitForSelector('.strip')
-await share.addStyleTag({ content: '.week, .picks, .langs { display: none !important } h1 { font-size: 8.4rem !important; margin-top: -0.6rem }' })
+await share.addStyleTag({ content: '.week, .picks, .langs, .build, .places, .proof, .fine { display: none !important } body { background: #ffd60a } h1 { font-size: 8.4rem !important; margin-top: -0.6rem }' })
 await share.waitForTimeout(900)
 await share.screenshot({ path: at('../public/share.png') })
 

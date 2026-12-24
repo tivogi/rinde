@@ -8,9 +8,11 @@ Recognition first ("I buy that"), then surprise at how much of each receipt is r
 
 ## Signature
 
-The same groceries hang from one rail, a receipt per supermarket. **One pixel is the same money in all of them.** The letters stretch to fill the height of their line, so the coffee shouts and the mayonnaise whispers. The white part is what it cost at the start. The red part was added since. Push the cart through the months and they grow at their own pace, on one scale, so nothing has to be read to compare them.
+The same groceries hang from one rail, a receipt per supermarket. **One pixel is the same money in all of them.** The letters stretch to fill the height of their line, so the coffee shouts and the mayonnaise whispers. The white part is what each product cost at the start. The red part, below, is what each product added since, so whoever looks for the culprit finds the coffee at the top of the red. Push the cart through the months and they grow at their own pace, on one scale, so nothing has to be read to compare them.
 
-The dearest line goes first in every shop. The letters shrink on the way down, like an eye chart.
+In each part the largest line goes first, in the same order in every shop. The letters shrink on the way down, like an eye chart. Lines too low to read join in one at the foot ("7 more"), with their sum.
+
+**The sentence compares like with like.** Its two ranges are over the shops that already had prices at the start. One that came later hangs from the rail all white, without a percentage, and a second sentence says so.
 
 ## Tokens
 
@@ -20,7 +22,7 @@ The dearest line goes first in every shop. The letters shrink on the way down, l
 |---|---|---|
 | Offer | `#FFD60A` | The poster, what is in the cart, and a cheap branch on the map |
 | Blue | `#14307A` | The shop: rail, titles, controls, map |
-| Red | `#D4142A` | Only what was added, and the price on an offer card |
+| Red | `#D4142A` | Only what was added. No button, no price, no border |
 | Paper | `#F4F6F8` | The shelf and the evidence |
 
 Red on yellow has a contrast of 3.8, so it is only used at large sizes. White on red has 5.3.
@@ -31,11 +33,13 @@ Red on yellow has a contrast of 3.8, so it is only used at large sizes. White on
 
 1. **The poster.** The question, one sentence that answers it, the receipts.
 2. **Your cart.** The shelf on the left, the long receipt with every detail on the right.
-3. **The map.** Bright yellow is cheap and dear sinks into the blue. No red here: red means a rise.
-4. **The evidence.** The rise of 35 products, ours next to INDEC's, and what did not work.
+3. **The map.** Bright yellow is cheap and dear sinks into the blue, with pesos at both ends of the scale. No red here: red means a rise. The list has one branch per chain. Those with the whole cart go first, and the estimates after them, marked.
+4. **The evidence.** The rise of 35 products, ours next to INDEC's, and what did not work, said as clearly as what did.
 5. **Fine print**, as on every offer.
 
-The cart stays at the bottom while prices are in view. On a phone the receipts scroll sideways and the long receipt comes before the shelf.
+The cart stays at the bottom while prices are in view, on a road with the real dates: the three months without data are a hole in it. Any point of the road answers with the nearest day. On a low screen the cart goes under the receipts instead of over them.
+
+On a phone the receipts scroll sideways, the long receipt comes before the shelf, and the shelf shows eight products until somebody asks for all. The sizes that change the layout are measured in letters and not in pixels, so whoever doubles the letters gets the layout of a small screen. The room of every sentence is kept, so the receipts do not jump from one month to another.
 
 The bar codes are real: they encode the number of each product. The unit price sits under the price because Argentine rules ask shops to show it.
 
@@ -53,7 +57,7 @@ No motion library. The first sketch used `anime.js`; with the heights in CSS the
 
 ## States
 
-Loading, no connection with a way to try again, empty cart, a region where nothing can be compared, a shop that was not reporting yet, a product a shop does not list, a borrowed price (`≈`), nothing moved, fewer than 60% of the basket in a branch (an empty dot), an unknown town.
+Loading, no connection with a way to try again, a region that did not load (the page stays as it was), empty cart, a region where nothing can be compared, a shop that was not reporting yet, a product a shop does not list, a borrowed price (`≈`), nothing moved, fewer than 60% of the basket in a branch (an empty dot), an unknown town.
 
 ## References
 

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { distance, rate } from './basket.ts'
+import { byChain, distance, quantile, rate } from './basket.ts'
 import { type Branches, type Index, readBranches, readOutline, type Ring } from './data.ts'
 import { between, draw, fit, project, type Size, type View } from './map.ts'
 import type { Choice } from './state.ts'
@@ -11,11 +11,16 @@ interface Props {
   regionName: string
   t: Words
   w: Writer
+  onTown: (town: string | null) => void
 }
 
 const FLIGHT = 700
-const LISTED = 6
+const LISTED = 7
+/** Branches needed to say what most of them ask. */
+const MANY = 10
 const NEAR = [3, 8, 20, 60, 150]
+/** To the nearest thousand: the ends of a scale of colours do not need more. */
+const round = (pesos: number) => Math.round(pesos / 1000) * 1000
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
 const COUNTRY = [
   { lat: -21.9, lng: -73.4 },
@@ -47,7 +52,7 @@ function townsOf(branches: Branches): Town[] {
     .sort((a, b) => b.branches - a.branches)
 }
 
-export function MapSection({ index, choice, regionName, t, w }: Props) {
+export function MapSection({ index, choice, regionName, t, w, onTown }: Props) {
   const section = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const seen = useRef<View | null>(null)
@@ -56,8 +61,7 @@ export function MapSection({ index, choice, regionName, t, w }: Props) {
   const [land, setLand] = useState<Ring[]>([])
   const [failed, setFailed] = useState(false)
   const [size, setSize] = useState<Size>({ width: 0, height: 0 })
-  const [text, setText] = useState('')
-  const [town, setTown] = useState<Town | null>(null)
+  const [text, setText] = useState(choice.town ?? '')
   const [country, setCountry] = useState(false)
   const [picked, setPicked] = useState<number | null>(null)
 
@@ -92,14 +96,17 @@ export function MapSection({ index, choice, regionName, t, w }: Props) {
     return () => watch.disconnect()
   }, [])
 
+  const region = useRef(choice.region)
   useEffect(() => {
-    setTown(null)
+    if (region.current === choice.region) return
+    region.current = choice.region
     setText('')
     setCountry(false)
     setPicked(null)
   }, [choice.region])
 
   const towns = useMemo(() => (branches ? townsOf(branches) : []), [branches])
+  const town = useMemo(() => towns.find((x) => x.name === choice.town) ?? null, [towns, choice.town])
   const rated = useMemo(
     () => (branches ? rate(branches, choice.basket, choice.promo) : []),
     [branches, choice.basket, choice.promo],
@@ -121,12 +128,28 @@ export function MapSection({ index, choice, regionName, t, w }: Props) {
     return { ids: [], km: 0 }
   }, [branches, town, country, choice.region, rated])
 
-  const best = useMemo(
-    () => near.ids.flatMap((i) => rated[i] ?? []).sort((a, b) => a.total - b.total || a.branch - b.branch),
+  /** One branch per chain: the nearest to the town, or the cheapest when there is none. */
+  const best = useMemo(() => {
+    if (!branches) return []
+    const here = near.ids.flatMap((i) => rated[i] ?? [])
+    const away = town ? (i: number) => distance(branches.all[i]!, town) : undefined
+    return byChain(here, (i) => branches.all[i]!.shop, away)
+  }, [branches, near, rated, town])
+  /** What the branches of this view ask, counting only those that list the whole basket. */
+  const asked = useMemo(
+    () => near.ids.flatMap((i) => (rated[i]?.complete ? [rated[i]!.total] : [])).sort((a, b) => a - b),
     [near, rated],
   )
-  const spread =
-    best.length > 9 ? (best[Math.floor(best.length * 0.9)]!.ratio / best[Math.floor(best.length * 0.1)]!.ratio - 1) * 100 : 0
+  /** The colours go over what nearly all the country asks, so a dot keeps its colour in every view. */
+  const { range, middle } = useMemo(() => {
+    const all = rated.flatMap((r) => r ?? [])
+    const ratios = all.map((r) => r.ratio).sort((a, b) => a - b)
+    const one = all.find((r) => r.ratio > 0)
+    return {
+      range: { cheap: quantile(ratios, 0.04), dear: quantile(ratios, 0.96) },
+      middle: one ? one.total / one.ratio : 0,
+    }
+  }, [rated])
 
   const target = useMemo(() => {
     if (!branches || !size.width) return null
@@ -149,13 +172,13 @@ export function MapSection({ index, choice, regionName, t, w }: Props) {
       const k = still ? 1 : Math.min(1, Math.max(0, (now - began) / FLIGHT))
       const view = between(from, target, 1 - (1 - k) ** 3)
       seen.current = view
-      draw(ctx, { view, size, land, branches: branches.all, rated, order, towns, picked })
+      draw(ctx, { view, size, land, branches: branches.all, rated, range, order, towns, picked })
       if (k < 1) frame = requestAnimationFrame(paint)
     }
     paint(began)
     document.fonts.ready.then(() => still && paint(began + FLIGHT))
     return () => cancelAnimationFrame(frame)
-  }, [target, branches, land, rated, order, towns, picked, size])
+  }, [target, branches, land, rated, range, order, towns, picked, size])
 
   const point = (e: React.PointerEvent) => {
     if (!branches || !seen.current) return
@@ -175,8 +198,7 @@ export function MapSection({ index, choice, regionName, t, w }: Props) {
     setText(value)
     const found = towns.find((x) => plain(x.name) === plain(value))
     setPicked(null)
-    if (found) setTown(found)
-    else if (!value.trim()) setTown(null)
+    onTown(found?.name ?? null)
   }
   const unknown = text.trim().length > 2 && !towns.some((x) => plain(x.name).includes(plain(text)))
   const tip = picked !== null && branches ? branches.all[picked] : null
@@ -193,6 +215,16 @@ export function MapSection({ index, choice, regionName, t, w }: Props) {
       <div className="intro">
         <h2 id={`${id}t`}>{t.whereTitle}</h2>
         {branches ? <p>{t.where(w.count(rated.filter(Boolean).length), w.day(index.updated))}</p> : null}
+        <ul className="scale" aria-label={t.scale}>
+          {middle ? (
+            <li className="ramp">
+              <span>{t.orLess(w.money(round(range.cheap * middle)))}</span>
+              <i aria-hidden="true" />
+              <span>{t.orMore(w.money(round(range.dear * middle)))}</span>
+            </li>
+          ) : null}
+          <li className="hollow">{t.unlisted}</li>
+        </ul>
       </div>
       <div className="chart">
         <canvas
@@ -209,17 +241,13 @@ export function MapSection({ index, choice, regionName, t, w }: Props) {
             style={{ left: tipAt[0], top: Math.min(Math.max(tipAt[1], 46), size.height - 46) }}
           >
             <b>{tip.shop}</b> {tipRate ? w.money(tipRate.total) : t.unlisted}
+            {tipRate && !tipRate.complete ? ` (${t.estimated(tipRate.listed, choice.basket.size)})` : ''}
             <br />
             {tip.address ? `${tip.address}, ` : ''}
             {tip.town}
           </p>
         ) : null}
-        <div className="scale" aria-hidden="true">
-          <span>{t.cheap}</span>
-          <i />
-          <span>{t.dear}</span>
-        </div>
-        <button type="button" className="zoom" onClick={() => (setTown(null), setText(''), setCountry(!country || !!town))}>
+        <button type="button" className="zoom" onClick={() => (onTown(null), setText(''), setCountry(!country || !!town))}>
           {country && !town ? t.backTo(regionName) : t.wholeCountry}
         </button>
       </div>
@@ -244,7 +272,7 @@ export function MapSection({ index, choice, regionName, t, w }: Props) {
         </datalist>
         {unknown ? <p id={`${id}no`}>{t.unknownTown}</p> : null}
         {failed ? <p role="alert">{t.failed}</p> : null}
-        {!choice.basket.size ? (
+        {unknown ? null : !choice.basket.size ? (
           <p>{t.mapEmpty}</p>
         ) : best.length ? (
           <>
@@ -255,12 +283,16 @@ export function MapSection({ index, choice, regionName, t, w }: Props) {
                 return (
                   <li key={r.branch} onPointerEnter={() => setPicked(r.branch)} onPointerLeave={() => setPicked(null)}>
                     <b>{b.shop}</b>
-                    <span className="v">{w.money(r.total)}</span>
+                    <span className="v">
+                      {r.complete ? '' : '≈'}
+                      {w.money(r.total)}
+                    </span>
                     <span className="a">
                       {b.address ? `${b.address}, ` : ''}
                       {b.town}
                       {town ? `, ${t.km(w.decimal(distance(b, town)))}` : ''}
-                      {r.listed < choice.basket.size ? `. ${t.estimated(r.listed, choice.basket.size)}` : ''}
+                      {b.day === index.updated ? '' : `. ${t.pricesOf(w.day(b.day))}`}
+                      {r.complete ? null : <em>{t.estimated(r.listed, choice.basket.size)}</em>}
                     </span>
                     <span className="c">
                       <a
@@ -276,7 +308,12 @@ export function MapSection({ index, choice, regionName, t, w }: Props) {
                 )
               })}
             </ol>
-            {spread >= 0.5 ? <p>{t.spread(w.percent(spread))}</p> : null}
+            {asked.length >= MANY ? (
+              <p>
+                {t.most(w.count(asked.length), w.money(quantile(asked, 0.1)), w.money(quantile(asked, 0.9)))}{' '}
+                {t.extremes(w.money(asked[0]!), w.money(asked.at(-1)!))}
+              </p>
+            ) : null}
           </>
         ) : null}
       </div>

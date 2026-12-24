@@ -14,6 +14,7 @@ cd warehouse && uv run pytest
 uv run dbt build --profiles-dir .             # models and data tests
 uv run ticket official                        # what INDEC publishes
 uv run ticket evaluate                        # five minutes; writes docs/EVALUATION.md
+uv run ticket forecast                        # this month's bet, from day 20. Written once
 uv run ticket export                          # the files of the page, checked before replacing the old ones
 uv run --group orchestrate dagster dev -m ticket.orchestrate
 
@@ -27,13 +28,14 @@ npm run e2e                                   # needs CHROMIUM=path to a Chromiu
 2. Models never fill a gap. The page may show a shop's last known price, always marked.
 3. A receipt compares the same bar codes in the same quantities, on both dates and in every shop.
 4. The rules in `docs/EVALUATION-PROTOCOL.md` were written before the results. A change is added at the end, with its reason and what it costs.
-5. No price index on the page. It is not the official one, and it loses to a simple rival.
-6. The page reads only files that follow `contracts/`.
-7. Red means that a price rose, and nothing else.
-8. Numbers in the documents come from `docs/evaluation.json` or from a command written next to them.
+5. A file in `forecasts/` is never edited or deleted.
+6. No price index on the page. It is not the official one, and it loses to a simple rival.
+7. The page reads only files that follow `contracts/`.
+8. Red means that a price rose, and nothing else.
+9. Numbers in the documents come from `docs/evaluation.json` or from a command written next to them.
 
 ## Done means
 
-Tests, lint, types and data tests pass; running twice changes nothing; the page was looked at in 390, 768 and 1440 pixels, in both languages.
+Tests, lint, types and data tests pass; running twice changes nothing; the page was looked at in 390, 768 and 1440 pixels, in both languages and with letters twice as big.
 
 `.claude/skills` holds guidance copied from ECC (see `.claude/THIRD_PARTY.md`). These rules win if they disagree.

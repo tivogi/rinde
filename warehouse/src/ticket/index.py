@@ -19,12 +19,12 @@ class Panel:
     price: np.ndarray  # logarithm of the price, NaN where it was not on the shelf
     retailer: np.ndarray  # an integer per row
     product: np.ndarray  # an integer per row
-    branches: np.ndarray  # how many branches stand behind each row
+    branches: np.ndarray  # how many branches carried it each month, same shape as `price`
 
 
 def equal_weights(panel: Panel) -> np.ndarray:
     """Every retailer counts the same each month, and so does every product inside a retailer."""
-    return _share(panel, np.ones(len(panel.price)))
+    return _share(panel, np.ones(panel.price.shape))
 
 
 def branch_weights(panel: Panel) -> np.ndarray:
@@ -37,7 +37,7 @@ def _share(panel: Panel, size: np.ndarray) -> np.ndarray:
     for r in np.unique(panel.retailer):
         rows = panel.retailer == r
         count = here[rows].sum(0)
-        largest = np.where(here[rows], size[rows][:, None], 0).max(0)
+        largest = np.where(here[rows], size[rows], 0).max(0)
         out[rows] = here[rows] * np.divide(largest, count, out=np.zeros(len(count)), where=count > 0)
     return out
 
@@ -97,8 +97,8 @@ def chained(panel: Panel, weight: np.ndarray, few: int = FEW) -> np.ndarray:
 
 
 def tag_weights(panel: Panel) -> np.ndarray:
-    """Every price tag counts once: a product weighs as many branches as carry it."""
-    return np.where(np.isnan(panel.price), 0.0, panel.branches[:, None].astype(float))
+    """Every price tag counts once: a product weighs as many branches as carried it that month."""
+    return np.where(np.isnan(panel.price), 0.0, panel.branches.astype(float))
 
 
 def matched(panel: Panel, weight: np.ndarray, month: int) -> float:

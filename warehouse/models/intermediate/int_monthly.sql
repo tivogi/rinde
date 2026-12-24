@@ -18,6 +18,9 @@ select
     avg(ln(regular)) filter (where day(day) <= 15) as early,
     count(*)::utinyint as days,
     max(branches)::usmallint as branches,
-    bool_or(doubtful) as doubtful
+    bool_or(doubtful) as doubtful,
+    -- What was known on the 15th, for the early estimate: nothing from the second half.
+    max(branches) filter (where day(day) <= 15)::usmallint as early_branches,
+    bool_or(doubtful) filter (where day(day) <= 15) as early_doubtful
 from alive
 group by all

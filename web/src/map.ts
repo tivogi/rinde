@@ -43,16 +43,19 @@ export function between(a: View, b: View, k: number): View {
   return { lat: a.lat + (b.lat - a.lat) * near, lng: a.lng + (b.lng - a.lng) * near, scale }
 }
 
-/** From 8% under the middle price to 6% over it: bright yellow is cheap, and dear sinks into the blue. */
-export const CHEAP = 0.92
-export const DEAR = 1.06
+/** The prices at the two ends of the colours, over what the middle branch asks. */
+export interface Range {
+  cheap: number
+  dear: number
+}
+/** Bright yellow is cheap, and dear sinks into the blue. */
 const STOPS: [number, [number, number, number]][] = [
   [0, [255, 214, 10]],
   [0.5, [186, 196, 214]],
   [1, [96, 124, 200]],
 ]
-export function colour(ratio: number): string {
-  const k = Math.min(1, Math.max(0, (ratio - CHEAP) / (DEAR - CHEAP)))
+export function colour(ratio: number, { cheap, dear }: Range): string {
+  const k = Math.min(1, Math.max(0, (ratio - cheap) / Math.max(1e-6, dear - cheap)))
   const i = k < 0.5 ? 0 : 1
   const [a, from] = STOPS[i]!
   const [b, to] = STOPS[i + 1]!
@@ -68,6 +71,7 @@ export interface Scene {
   land: Ring[]
   branches: Branch[]
   rated: (Rated | null)[]
+  range: Range
   /** Dear to cheap, so the cheap ones end on top. */
   order: number[]
   towns: { name: string; lat: number; lng: number; branches: number }[]
@@ -75,7 +79,7 @@ export interface Scene {
 }
 
 export function draw(ctx: CanvasRenderingContext2D, scene: Scene): void {
-  const { view, size, land, branches, rated, order, picked } = scene
+  const { view, size, land, branches, rated, range, order, picked } = scene
   ctx.clearRect(0, 0, size.width, size.height)
   ctx.beginPath()
   for (const ring of land) {
@@ -102,7 +106,7 @@ export function draw(ctx: CanvasRenderingContext2D, scene: Scene): void {
     ctx.beginPath()
     ctx.arc(x, y, r, 0, 7)
     if (rate) {
-      ctx.fillStyle = colour(rate.ratio)
+      ctx.fillStyle = colour(rate.ratio, range)
       ctx.fill()
       if (r > 3) {
         ctx.strokeStyle = '#14307a'

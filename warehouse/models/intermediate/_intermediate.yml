@@ -14,6 +14,12 @@ models:
         data_tests:
           - accepted_values:
               arguments: { values: [GBA, Pampeana, Noreste, Noroeste, Cuyo, Patagonia] }
+  - name: int_days
+    description: The edition of each day the shelf was built with.
+    config: { event_time: day }
+    columns:
+      - name: day
+        data_tests: [unique, not_null]
   - name: int_products
     description: Name, brand and class of food of each barcode, by vote of the retailers.
     columns:

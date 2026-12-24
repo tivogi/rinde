@@ -4,7 +4,7 @@
 
 ## Context
 
-Some retailers skip days, and most products are missing in some month. Three months of 2026 were saved by nobody.
+Some retailers skip days, and most products are missing in some month. Three months of 2026 are in none of the public copies we know.
 
 ## Decision
 

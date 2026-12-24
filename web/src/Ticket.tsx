@@ -32,6 +32,7 @@ export function Ticket({ index, region, regionName, shop, basket, from, month, p
 
   return (
     <aside className="till" id="ticket" aria-label={t.shop}>
+      <div className="roll">
       <div className="slot" />
       <div className="ticket">
         <header>
@@ -61,8 +62,9 @@ export function Ticket({ index, region, regionName, shop, basket, from, month, p
                   <span className="d">
                     {l.now ? (
                       <>
-                        {l.units > 1 ? `${l.units} × ${w.money(l.now.value)}. ` : ''}
-                        {l.now.borrowed ? t.borrowed : ''}
+                        {l.units > 1 ? `${l.units} × ${w.money(l.now.value)}` : ''}
+                        {l.units > 1 && (l.now.borrowed || l.before?.borrowed) ? '. ' : ''}
+                        {l.now.borrowed ? t.borrowed : l.before?.borrowed ? t.borrowedFirst(start) : ''}
                       </>
                     ) : (
                       t.missingHere
@@ -106,6 +108,7 @@ export function Ticket({ index, region, regionName, shop, basket, from, month, p
             )}
           </div>
         ) : null}
+      </div>
       </div>
     </aside>
   )

@@ -37,15 +37,32 @@ export interface Region {
 export interface Evidence {
   since: string
   until: string
+  /** Median gap of one good in one month, in percent. */
   price_gap: number
-  goods_within_10: number
-  three_months: { ours: number; everything_rises_alike: number; it_repeats: number }
+  /** Share of those pairs within 10%, in percent. */
+  within_10: number
+  one_month: Misses
+  /** The next two are over three months. */
+  foods: Misses
+  other_goods: Misses
   whole_index: { ours: number; repeat: number }
   goods: { es: string; en: string; ours: number; official: number; gap: number }[]
-  forecast: { month: string; es: string; en: string; price: number; change: number }[]
+  forecast: {
+    month: string
+    written: string
+    goods: { es: string; en: string; price: number; change: number }[]
+  } | null
+}
+/** How far each way of guessing a change is from the official one, in points. */
+interface Misses {
+  ours: number
+  everything_rises_alike: number
+  it_repeats: number
 }
 export interface Branch {
   shop: string
+  /** The day its prices are from. */
+  day: string
   town: string
   region: string
   lat: number
@@ -76,6 +93,8 @@ export const readOutline = () => read<Ring[]>('outline.json')
 
 interface BranchFile {
   shops: string[]
+  /** The day of the prices of each shop. */
+  days: string[]
   towns: string[]
   regions: string[]
   misplaced: number
@@ -96,6 +115,7 @@ export function joinBranches(file: BranchFile, bytes: ArrayBuffer, products: num
   return {
     all: file.branches.map(([shop, town, region, lat, lng, address]) => ({
       shop: file.shops[shop] ?? '',
+      day: file.days[shop] ?? '',
       town: file.towns[town] ?? '',
       region: file.regions[region] ?? '',
       lat,
