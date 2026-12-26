@@ -12,7 +12,7 @@ from pathlib import Path
 
 import truststore
 
-AGENT = {"User-Agent": "ticket-largo-collector/0.2"}
+AGENT = {"User-Agent": "rinde-collector/0.2"}
 # Windows installs root certificates on demand and Python only sees the installed ones, so the
 # operating system does the verification.
 TLS = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)

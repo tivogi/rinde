@@ -1,5 +1,6 @@
 # Registers the daily run for the current user. Remove it with: .\schedule.ps1 -Remove
 param([switch]$Remove)
+# The task keeps the first name of the project, so nobody ends up with two of them.
 $name = 'Ticket Largo price collector'
 if ($Remove) { Unregister-ScheduledTask -TaskName $name -Confirm:$false; return }
 $python = Join-Path $PSScriptRoot '.venv\Scripts\pythonw.exe'
