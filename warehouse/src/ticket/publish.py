@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import median
 
 LOST_BRANCHES = 0.2
+LOST_PRODUCTS = 0.2
 JUMP = 0.2  # of the middle product of a shop, between two exports of the same month or the next one
 PATIENCE = 7  # days a shop may be silent before it leaves the page
 
@@ -20,11 +21,16 @@ def swap(new: Path, live: Path, accept: bool = False) -> list[str]:
     problems = compare(_read(live), _read(new)) if (live / "index.json").exists() else []
     if problems and not accept:
         raise Refused("; ".join(problems))
-    live.mkdir(parents=True, exist_ok=True)
-    for file in new.iterdir():
-        shutil.copyfile(file, live / f"{file.name}.part")
-    for file in new.iterdir():
-        (live / f"{file.name}.part").replace(live / file.name)
+    files = [file.relative_to(new) for file in new.rglob("*") if file.is_file()]
+    for file in files:
+        (live / file).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(new / file, live / f"{file}.part")
+    for file in files:
+        (live / f"{file}.part").replace(live / file)
+    for folder in ("prices", "branches"):  # files of products that are no longer compared
+        for old in (live / folder).rglob("*.bin"):
+            if old.relative_to(live) not in files:
+                old.unlink()
     return problems
 
 
@@ -36,6 +42,9 @@ def compare(old: dict, new: dict) -> list[str]:
     before, after = len(old["branches"]["branches"]), len(new["branches"]["branches"])
     if after < before * (1 - LOST_BRANCHES):
         problems.append(f"branches fell from {before} to {after}")
+    was, now = (view["index"].get("whole", {}).get("products", 0) for view in (old, new))
+    if now < was * (1 - LOST_PRODUCTS):
+        problems.append(f"the products compared fell from {was} to {now}")
     codes = [p["code"] for p in old["index"]["products"]]
     place = {p["code"]: i for i, p in enumerate(new["index"]["products"])}
     for region, content in old["regions"].items():

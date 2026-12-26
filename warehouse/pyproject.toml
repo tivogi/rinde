@@ -1,7 +1,7 @@
 [project]
 name = "ticket"
 version = "0.1.0"
-description = "Models, price index and export of Ticket Largo"
+description = "Models, price index and export of Rinde"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "dbt-core>=1.12",

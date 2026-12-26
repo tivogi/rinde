@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { type Basket, type Comparison, type Growth, growth, type Receipt } from './basket.ts'
-import type { Index, Region } from './data.ts'
+import { type Basket, type Comparison, gaps, type Growth, growth, type Receipt, since } from './basket.ts'
+import type { Catalogue, Region } from './data.ts'
 import type { Lang } from './state.ts'
 import type { Words, Writer } from './words.ts'
 
@@ -10,9 +10,11 @@ const MOST = 5
 const SHORTEST = 250
 /** A line that would be lower than this joins the others at the foot of its part. */
 const LEAST = 11
+/** Products named in a sentence before it says how many more there are. */
+const NAMED = 3
 
 interface Props {
-  index: Index
+  index: Catalogue
   region: Region
   basket: Basket
   comparison: Comparison
@@ -25,8 +27,12 @@ interface Props {
   lang: Lang
   t: Words
   w: Writer
+  /** Products of the address that are not in the catalogue any more. */
+  gone: number
+  promo: boolean
   onOpen: (shop: number) => void
   onReset: () => void
+  onFrom: (month: number) => void
 }
 
 type Part = 'was' | 'added'
@@ -49,7 +55,8 @@ function rowsOf(final: Growth[][], part: Part, scale: number): Row[] {
 
 /** The receipts of every shop hang side by side. One pixel is the same money in all of them. */
 export function Hanging(props: Props) {
-  const { index, region, basket, comparison, receipts, final, tallest, from, month, lang, t, w, onOpen, onReset } = props
+  const { index, region, basket, comparison, receipts, final, tallest, from, month, lang, t, w } = props
+  const { gone, promo, onOpen, onReset, onFrom } = props
   const rail = useRef<HTMLDivElement>(null)
   const [room, setRoom] = useState(SHORTEST)
   const [hot, setHot] = useState<number[]>([])
@@ -82,7 +89,56 @@ export function Hanging(props: Props) {
     }
   }, [final, scale])
 
-  const names = (list: number[]) => w.list(list.map((p) => `${index.products[p]![lang]}`))
+  const nameOf = (p: number) => index.products[p]![lang] ?? index.products[p]!.es
+  /** All of them if they are few. If not, the first ones and how many more there are. */
+  const names = (list: number[]) =>
+    w.list(list.length <= NAMED + 1 ? list.map(nameOf) : [...list.slice(0, NAMED).map(nameOf), t.andMore(list.length - NAMED)])
+  /** New products have no price from the first month. Later on there may be one for all of them. */
+  const { recent } = comparison
+  const better = useMemo(
+    () => (recent.length ? since(region, recent, index.months.length - 1, promo) : null),
+    [recent, region, index, promo],
+  )
+  const absent = comparison.missing.filter((p) => !recent.includes(p))
+  const lacks = useMemo(
+    () => (comparison.missing.length || comparison.out.length ? gaps(region, basket, index.months.length - 1) : []),
+    [comparison, region, basket, index],
+  )
+  const said = (
+    <>
+      {gone ? <p className="outside">{t.gone(gone)}</p> : null}
+      {comparison.missing.length ? (
+        <p className="outside">
+          {comparison.products.length ? t.compares(comparison.products.length, basket.size) : null}{' '}
+          {absent.length ? t.leftOut(absent.length, names(absent)) : null}{' '}
+          {recent.length ? t.tooNew(recent.length, names(recent), w.month(index.months[from]!.month)) : null}{' '}
+          {better !== null && better > from ? (
+            <button type="button" className="link" onClick={() => onFrom(better)}>
+              {t.compareSince(w.month(index.months[better]!.month))}
+            </button>
+          ) : null}
+        </p>
+      ) : null}
+      {comparison.out.length && comparison.shops.length ? (
+        <p className="outside">
+          {t.shopsOut(w.list(comparison.out.map((s) => region.shops[s]!.name)), comparison.out.length === 1)}
+        </p>
+      ) : null}
+      {lacks.length ? (
+        <details className="lacks">
+          <summary>{t.lacks}</summary>
+          <dl>
+            {lacks.map(({ shop, products }) => (
+              <div key={shop}>
+                <dt>{region.shops[shop]!.name}</dt>
+                <dd>{w.list(products.map(nameOf))}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      ) : null}
+    </>
+  )
   const start = w.month(index.months[from]!.month)
   const here = w.month(index.months[month]!.month)
 
@@ -96,6 +152,7 @@ export function Hanging(props: Props) {
             {t.reset}
           </button>
         </p>
+        {basket.size ? said : gone ? <p className="outside">{t.gone(gone)}</p> : null}
         <div className="rail bare" ref={rail} />
       </div>
     )
@@ -138,14 +195,7 @@ export function Hanging(props: Props) {
               : '\u00a0'}
           </p>
         ) : null}
-        {comparison.missing.length || comparison.out.length ? (
-          <p className="outside">
-            {comparison.missing.length ? t.leftOut(n, basket.size, names(comparison.missing)) : null}{' '}
-            {comparison.out.length
-              ? t.shopsOut(w.list(comparison.out.map((s) => region.shops[s]!.name)), comparison.out.length === 1)
-              : null}
-          </p>
-        ) : null}
+        {said}
       </div>
       <div className="rail" ref={rail} style={{ '--shops': receipts.length, '--room': `${room}px` } as React.CSSProperties}>
         <ol className={hot.length ? 'strips pointing' : 'strips'} onPointerLeave={() => setHot([])}>
@@ -176,7 +226,8 @@ export function Hanging(props: Props) {
                 )
               })
             const rise = r.before ? (r.now / r.before - 1) * 100 : null
-            const best = r.shop === cheapest.shop
+            // With a single supermarket there is nobody to be cheaper than.
+            const best = r.shop === cheapest.shop && receipts.length > 1
             const isLonger = lines.some((l) => l.added > 0)
             return (
               <li key={shop.id} className={best ? 'strip low' : 'strip'}>

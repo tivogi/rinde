@@ -19,3 +19,18 @@ models:
     description: The same products in every branch on the last day.
     data_tests:
       - unique_together: { columns: [branch, code] }
+  - name: mart_shops
+    description: The shops whose receipts hang in each region, at most ten.
+    data_tests:
+      - unique_together: { columns: [region, banner] }
+  - name: mart_goods
+    description: The products that at least two companies of a region sell, in each shop, once a month.
+    data_tests:
+      - unique_together: { columns: [month, region, banner, code] }
+    columns:
+      - name: regular
+        data_tests: [not_null, positive]
+  - name: mart_branch_goods
+    description: The same products in every branch on the last day.
+    data_tests:
+      - unique_together: { columns: [branch, code] }

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The whole catalogue",
+  "description": "Every product that at least two companies sell in one region under the same barcode, by type. The place of a product is its place here, after those of index.json, and it says in which file its prices are.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stamp",
+    "brands",
+    "first",
+    "types"
+  ],
+  "properties": {
+    "stamp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295,
+      "description": "The same number opens every file of prices of this catalogue."
+    },
+    "brands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "first": {
+      "type": "array",
+      "description": "For each product of index.json: its type, its regions as bits and the most shops that list it in one region.",
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "aisle",
+          "es",
+          "en",
+          "goods"
+        ],
+        "properties": {
+          "aisle": {
+            "enum": [
+              "pantry",
+              "fresh",
+              "frozen",
+              "sweets",
+              "drinks",
+              "alcohol",
+              "cleaning",
+              "care",
+              "baby",
+              "pets",
+              "home"
+            ]
+          },
+          "es": {
+            "type": "string",
+            "minLength": 1
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1
+          },
+          "goods": {
+            "type": "array",
+            "description": "Code, what it is, its brand, its size, its regions as bits and the most shops that list it in one region.",
+            "items": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "pattern": "^(\\d{8}|\\d{12,13})$"
+                },
+                {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 80
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 63
+                },
+                {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 10
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

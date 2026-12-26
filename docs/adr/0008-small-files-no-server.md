@@ -19,4 +19,4 @@ Each file has a JSON Schema in `contracts/`. The export validates before writing
 
 ## Consequences
 
-The catalogue is fixed: 118 products chosen by hand. A new one needs an export.
+The catalogue was fixed: 118 products chosen by hand. [0009](0009-every-product-two-companies-sell.md) changed that.

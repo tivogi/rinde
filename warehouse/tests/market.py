@@ -51,6 +51,14 @@ def catalogue() -> list[dict[str, str]]:
         return list(csv.DictReader(f))[:40]
 
 
+OTHERS = {
+    # code: description, brand, and the price in each chain that sells it. Nobody chose these for the page.
+    "7790000000010": ("SHAMPOO CLASICO", "Marca", {"10": 2000.0, "15": 2200.0}),
+    "7790000000027": ("SAL FINA", "Marca", {"10": 700.0}),  # only one company sells it
+    "7790000000034": ("CERVEZA RUBIA", "Marca", {"10": 1500.0, "15": 9000.0}),  # the can, and the pack of six
+}
+
+
 def write(raw: Path, day: date, rise: float = 1.0, edition: str = "first") -> None:
     """One day of the market. Product number i costs 1000 + 10 i in every branch, times `rise`."""
     folder = raw / f"date={day}"
@@ -63,6 +71,10 @@ def write(raw: Path, day: date, rise: float = 1.0, edition: str = "first") -> No
     for key in (*STORES, *BROKEN):
         for i, product in enumerate(catalogue()):
             prices.append(_price(key, product, (1000 + 10 * i) * rise))
+        for code, (words, brand, asked) in OTHERS.items():
+            if key[0] in asked:
+                product = {"code": code, "name_es": words}
+                prices.append(_price(key, product, asked[key[0]] * rise, brand))
     first, second, third = catalogue()[:3]
     prices.append(_price(NOWHERE, first, 1000))
     at = {(*p[:3], p[3]): i for i, p in enumerate(prices)}
@@ -87,8 +99,10 @@ def _branch(key: tuple[str, str, str], value: tuple[str, float, float, str | Non
     return [*key, *street, " ", "Centro", "1000", name, province, *["08:00 a 22:00"] * 7]
 
 
-def _price(key: tuple[str, str, str], product: dict[str, str], price: float) -> list[str | None]:
-    words = [product["name_es"], "1", "kg", "Marca"]
+def _price(
+    key: tuple[str, str, str], product: dict[str, str], price: float, brand: str = "Marca"
+) -> list[str | None]:
+    words = [product["name_es"], "1", "kg", brand]
     return [*key, product["code"], "1", *words, f"{price:.2f}", None, None]
 
 

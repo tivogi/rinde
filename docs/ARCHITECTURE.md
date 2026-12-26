@@ -59,9 +59,25 @@ It keeps every value as text. Interpreting comes later, and can be repeated.
 |---|---|---|
 | Staging | One model per source file, with types, repaired branches and regions, and which edition of each day is stored | A record that cannot be repaired is counted. Fewer than 1% of the prices may belong to no region |
 | Intermediate | The shelf by day, banner and region; the class and size of each bar code; the 35 goods of INDEC | One row per product, shop, region and day |
-| Marts | The receipt by month, the receipt by branch, coverage by day | A shop that stopped changing prices is marked as stale |
+| Marts | The receipt by month, the receipt by branch, coverage by day, and the same two for every product that can be compared | A shop that stopped changing prices is marked as stale. Every compared product has two companies, and few prices are in doubt |
 
 The shelf is built one day at a time, so a new day costs ten seconds and a full rebuild takes about half an hour on a desktop computer. The source sometimes publishes a day again with corrections. `int_days` remembers which edition is behind each day of the shelf, so the next run finds the corrected ones and builds them again.
+
+## The large catalogue
+
+`int_compared` keeps the bar codes that two companies sell in the same region in the last month, and `mart_goods` and `mart_branch_goods` hold their prices ([ADR 0009](adr/0009-every-product-two-companies-sell.md)). Of some 60,000 codes a day in Greater Buenos Aires, 24,455 are in two shops or more and 15,252 in two companies. Over the six regions, 18,370 different products pass. Without those whose prices are too far apart or whose type no rule knows, and with the 118 of the first load, the page compares 18,237.
+
+`src/ticket/names.py` writes the names. Every rule is a line in a table of `warehouse/rules/`:
+
+| Table | Says | Lines |
+|---|---|---:|
+| `words.csv` | What a shortened word means | 371 |
+| `context.csv` | What it means next to another one | 21 |
+| `spelling.csv` | Accents, and words that are already whole | 483 |
+| `brands.csv` | Brands as their owners write them | 60 |
+| `types.csv` | Which of 116 types a product is | 116 |
+
+A cut word that no table has is completed with a longer one that another chain wrote for the same code. The brand, the size and the type go by vote. When as many chains say 110 g as 220 g, the page gives no size and no price per kilo.
 
 **Greater Buenos Aires** is, for INDEC, the capital and 24 districts around it. Here it is every branch of those two provinces within 40 km of the Obelisk, because the source does not say the district. It is close and not the same.
 
@@ -75,6 +91,7 @@ From day 20 of each month, `ticket forecast` writes the expected average price o
 
 - **Comparing shops.** The largest complete table of shops by products, trying every group of shops ([ADR 0003](adr/0003-matched-basket.md)).
 - **One scale.** A pixel is the same money in every receipt and in every month. The scale fits the longest receipt of the whole period in the window.
+- **In pieces.** The page opens with the index, a region and 118 products. `goods.json`, with every name, waits for the search, and `src/search.ts` prepares its words once. Each file of prices has 48 products, in the shape that [packed.md](../contracts/packed.md) describes. All of them carry one number, so a page that stayed open does not mix two days.
 - **The map.** One canvas and no tiles. The browser adds the basket in 2,500 branches in ten milliseconds.
 - **The address.** It holds the basket, the region, the dates and the shop, so a link opens the same page.
 
@@ -91,8 +108,10 @@ No accounts, no cookies, no analytics and no server. The basket stays in the bro
 - **Collector:** exact values, repeated runs, corrected days, broken lines, unreadable retailers, unexpected files, network errors and a full disk.
 - **Models:** every model is built by the tests over a small made-up market, with a broken branch record, a wrong province and a corrected day inside. On the real data, data tests in every layer, and a sample of 300 classes read by hand.
 - **Index:** made-up markets whose right answer is known, and one that proves that no month sees a later one.
-- **Export:** a strange day, or a shop that vanishes, must leave the live files byte by byte as they were.
-- **Page:** the sums, the bar codes against the standard and the address in both directions. In a real browser: every total against the published files, white plus red, every mark of the timeline, a region that does not load, nine screens in both languages, and letters twice as big.
+- **Names:** what the chains really write, and what must come out.
+- **Export:** a strange day, a shop that vanishes or a fifth of the products gone must leave the live files byte by byte as they were.
+- **Prices:** `python checks/published.py` takes 4,000 cells of the receipts and 3,000 of the map at random, and works them out again with another program, straight from the files of the chains. In two draws, 3,485 of those cells had a price, and every one was the same as in the source.
+- **Page:** the sums, the search, the packed files, the bar codes against the standard and the address in both directions. In a real browser: every total against the published files, also with 18 carts drawn from the whole catalogue, what each supermarket is missing, old links, white plus red, every mark of the timeline, a region that does not load, nine screens in both languages, and letters twice as big.
 
 ## Known limits
 
@@ -100,5 +119,8 @@ No accounts, no cookies, no analytics and no server. The basket stays in the bro
 - Discounts from banks and loyalty cards are not in the data.
 - Between August 2024 and December 2026 there is one day per week at best. From 18 March to 30 June 2026 there is none in the public copies we know.
 - Each month on the page is one day, the one written under it, and not an average.
-- The catalogue is 118 products chosen by hand among those that most chains report.
+- A product needs two companies in the same region. What a single chain sells, its own brands included, is not there.
+- Meat, bread, cheese, fruit and vegetables by weight have codes printed in the shop. They cannot be compared.
+- The names come from rules. In a sample of 200, drawn after the last change to the rules and read one by one by Claude, 7 names do not say which product it is and 11 types are wrong (`warehouse/checks/names_sample.csv`). They are in Spanish, as on the pack, with the type in English.
+- The first load has 118 products chosen by hand among those that most chains report.
 - The collector depends on one home computer being turned on at least once a week, and the page on somebody opening the daily run.

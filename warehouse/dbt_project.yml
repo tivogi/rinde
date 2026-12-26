@@ -12,6 +12,10 @@ flags:
   require_batched_execution_for_custom_microbatch_strategy: true
 vars:
   raw: "../data/raw"
+  enough_products: 0.5  # of the first products of the page, for a shop to hang its receipt
+  enough_branches: 3
+  same_thing: 3  # times the price of the others. 99 of 100 products are less than 1.8 times apart
+  ever_same: 5  # times the usual price of a product in all these months
 models:
   ticket:
     staging: { +materialized: view }

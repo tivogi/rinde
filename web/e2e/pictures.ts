@@ -3,9 +3,9 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 
-const PORT = 5194
+const PORT = Number(process.env.PORT ?? 5194)
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url))
-const server = await preview({ root: at('..'), preview: { port: PORT, strictPort: true } })
+const server = await preview({ root: at('..'), build: { outDir: process.env.DIST ?? 'dist' }, preview: { port: PORT, strictPort: true } })
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--disable-gpu'] })
 
 const share = await browser.newPage({ viewport: { width: 1500, height: 788 }, deviceScaleFactor: 0.8 })

@@ -45,3 +45,11 @@ models:
     description: Price of those goods by month, brought to the size of INDEC.
     data_tests:
       - unique_together: { columns: [month, banner, region, code] }
+  - name: int_compared
+    description: Barcodes that at least two companies sell in a region, and whether their prices could be of the same thing.
+    data_tests:
+      - unique_together: { columns: [region, code] }
+  - name: int_descriptions
+    description: What each company writes about each of those products.
+    data_tests:
+      - unique_together: { columns: [code, retailer] }

@@ -1,10 +1,10 @@
 import { type Basket, receipt } from './basket.ts'
-import type { Index, Region } from './data.ts'
+import type { Catalogue, Region } from './data.ts'
 import type { Lang } from './state.ts'
 import type { Words, Writer } from './words.ts'
 
 interface Props {
-  index: Index
+  index: Catalogue
   region: Region
   regionName: string
   shop: number
@@ -55,8 +55,8 @@ export function Ticket({ index, region, regionName, shop, basket, from, month, p
               const rise = l.now && l.before ? l.units * (l.now.value - l.before.value) : 0
               return (
                 <li key={p.code} className={l.now ? '' : 'none'}>
-                  <span className="n">
-                    {p[lang]} {w.size(p.size)}
+                  <span className="n" lang={p[lang] ? undefined : 'es'}>
+                    {p[lang] ?? p.es} {w.size(p.size)}
                   </span>
                   <span className="v">{l.now ? w.money(l.units * l.now.value) : t.notHere}</span>
                   <span className="d">

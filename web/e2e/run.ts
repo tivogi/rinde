@@ -1,20 +1,46 @@
 /**
  * The built page in a real browser: the sums against the published files, one scale for every receipt,
  * the cart, the map, both languages, and the promise that nothing is sent anywhere.
- * `npm run e2e`, after `npm run build`.
+ * `npm run e2e`, after `npm run build`. PORT and DIST change where it looks; a word runs only the checks that have it.
  */
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { inflateSync } from 'node:zlib'
 import { type Browser, type BrowserContextOptions, chromium, type Page } from 'playwright-core'
 import { preview } from 'vite'
-import type { Index, Region } from '../src/data.ts'
+import { compare, gaps } from '../src/basket.ts'
+import { type Catalogue, type GoodsFile, type Index, joinGoods, joinPrices, type Region } from '../src/data.ts'
+import { readBranchPrices, readMonths } from '../src/pack.ts'
 
-const PORT = 5193
+const PORT = Number(process.env.PORT ?? 5193)
 const HOME = `http://localhost:${PORT}/`
 const load = <T,>(name: string) =>
   JSON.parse(readFileSync(new URL(`../public/data/${name}.json`, import.meta.url), 'utf8')) as T
 const index = load<Index>('index')
+const whole = joinGoods({ ...index, first: index.products.length, types: [] } as Catalogue, load<GoodsFile>('goods'))
+const bytes = (name: string) => new Uint8Array(inflateSync(readFileSync(new URL(`../public/data/${name}.bin`, import.meta.url)))).subarray(4)
+/** Where a product is: its file, its place in it and how many products that file has. */
+const shelf = (p: number) => {
+  const { first, products, whole: { shard } } = whole
+  const file = Math.floor((p - first) / shard)
+  return { file: String(file).padStart(3, '0'), start: first + file * shard, size: Math.min(shard, products.length - first - file * shard) }
+}
+/** A region with the published prices of some products, read without the browser. */
+function region(file: string, products: number[]): Region {
+  const files = new Map(products.filter((p) => p >= whole.first).map((p) => [shelf(p).file, shelf(p)]))
+  const rows = [...files.values()].map(({ file: name, start, size }) =>
+    new Map(readMonths(bytes(`prices/${file}/${name}`), size, index.months.length).map((r, i) => [start + i, r] as const)),
+  )
+  return joinPrices(load<Region>(file), rows)
+}
+/** Numbers that look random and are the same every time. */
+const dice = (seed: number) => () => {
+  seed = (seed * 1103515245 + 12345) % 2147483648
+  return seed / 2147483648
+}
+const address = (basket: Map<number, number>) =>
+  [...basket].map(([p, n]) => whole.products[p]!.code + (n > 1 ? `x${n}` : '')).join('_')
 const gba = load<Region>('gba')
 const LAST = index.months.length - 1
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
@@ -166,6 +192,8 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
   async 'the cart fills, empties, and travels in the address'(browser) {
     const { page, errors } = await visit(browser)
     await page.getByRole('searchbox', { name: 'Buscar un producto' }).fill('fideos')
+    // The first answer has only the products of the first load. The order changes when the rest arrive.
+    await page.locator('.answer').filter({ hasText: /\d/ }).filter({ hasNotText: 'Buscando' }).waitFor()
     const card = page.locator('.card').first()
     const name = (await card.locator('.n').innerText()).replace(/\s+/g, ' ')
     await card.locator('.pick').click()
@@ -183,6 +211,154 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
     assert.equal(await page.locator('.ticket li').count(), index.products.filter((p) => p.start).length)
     assert.deepEqual(errors, [])
     return name
+  },
+
+  async 'the first load is small, and the whole catalogue waits for the search'(browser) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+    const files: string[] = []
+    page.on('response', (r) => files.push(new URL(r.url()).pathname.split('/data/')[1] ?? ''))
+    await page.goto(`${HOME}?l=es&still`)
+    await page.waitForSelector('.strip')
+    await page.waitForTimeout(600)
+    assert.deepEqual(files.filter((f) => /goods|prices|branches/.test(f)), [], 'nothing of the large catalogue')
+    await page.getByRole('searchbox').focus()
+    await page.waitForResponse((r) => r.url().endsWith('goods.json'))
+    return `${files.filter(Boolean).join(', ')} and then goods.json`
+  },
+
+  async 'the search forgives accents and mistakes, and says when it guesses'(browser) {
+    const { page, asked, errors } = await visit(browser)
+    const box = page.getByRole('searchbox')
+    const answer = page.locator('.answer').first()
+    const names = () => page.locator('.card .n').allInnerTexts()
+    await box.click()
+    await box.fill('CAFE virginia')
+    await answer.filter({ hasText: 'productos' }).waitFor()
+    for (const n of await names()) assert.match(n, /virginia/i)
+    const exact = digits(await answer.innerText())
+    assert.ok(exact > 5, `${exact}`)
+    await box.fill('shanpoo')
+    await answer.filter({ hasText: 'lo más parecido' }).waitFor()
+    assert.match((await names())[0]!, /shampoo/i)
+    await box.fill('7790895000997')
+    await answer.filter({ hasText: 'Un producto' }).waitFor()
+    assert.match((await names())[0]!, /Coca-Cola/)
+    await box.fill('qwxzk')
+    await page.getByText('No encontramos «qwxzk»').waitFor()
+    await box.fill('')
+    assert.deepEqual([asked, errors], [[], []])
+    return `${exact} coffees`
+  },
+
+  async 'every aisle opens, filters by type and shows more, with the keyboard'(browser) {
+    const { page, errors } = await visit(browser)
+    let types = 0
+    const aisles = page.locator('.aisles button')
+    for (let i = 1; i < (await aisles.count()); i++) {
+      await aisles.nth(i).focus()
+      await page.keyboard.press('Enter')
+      const kind = page.locator('.kind select')
+      await kind.waitFor()
+      const options = await kind.locator('option').allInnerTexts()
+      assert.ok(options.length > 1, await aisles.nth(i).innerText())
+      types += options.length - 1
+      const [, all] = options.map(digits) as [number, number]
+      await kind.selectOption({ index: 1 })
+      const cards = await page.locator('.card').count()
+      const said = await page.locator('.rest').innerText().catch(() => '')
+      assert.equal(said ? digits(said.split(' de ')[1]!) : cards, all, options[1])
+    }
+    await aisles.nth(1).focus()
+    await page.keyboard.press('Enter')
+    const before = await page.locator('.card').count()
+    await page.getByRole('button', { name: 'Ver más' }).focus()
+    await page.keyboard.press('Enter')
+    await page.waitForFunction((n) => document.querySelectorAll('.card').length > n, before)
+    assert.ok(await page.locator('.card').nth(before).locator('.pick').evaluate((e) => e === document.activeElement), 'the first new one')
+    await page.keyboard.press('Space')
+    assert.equal(await page.locator('.card').nth(before).locator('output').innerText(), '1')
+    assert.deepEqual(errors, [])
+    return `${types} types in ${(await aisles.count()) - 1} aisles`
+  },
+
+  async 'any cart of the whole catalogue adds up the published prices, and says what is missing where'(browser) {
+    const roll = dice(26)
+    let sums = 0
+    let absent = 0
+    for (const { id, file } of index.regions) {
+      const bit = 1 << index.regions.findIndex((r) => r.id === id)
+      const sold = whole.products.flatMap((p, i) => (i >= whole.first && p.regions! & bit && p.shops! > 2 ? [i] : []))
+      for (const size of [3, 12, 30]) {
+        const basket = new Map(Array.from({ length: size }, () => [sold[Math.floor(roll() * sold.length)]!, 1 + Math.floor(roll() * 3)] as const))
+        const data = region(file, [...basket.keys()])
+        const fair = compare(data, basket, 0, LAST, false)
+        const { page, errors } = await visit(browser, `?l=es&r=${file}&still&b=${address(basket)}`)
+        await page.waitForFunction(() => !document.querySelector('.card .p')?.textContent?.includes('…'))
+        await settled(page)
+        const seen = await strips(page)
+        assert.deepEqual(seen.map((s) => s.shop).sort(), fair.shops.map((s) => data.shops[s]!.name).sort(), `${file} ${size}`)
+        for (const s of seen) {
+          const shop = data.shops.find((x) => x.name === s.shop)!
+          const sum = fair.products.reduce((a, p) => a + basket.get(p)! * shop.more!.get(p)!.regular[LAST]!, 0)
+          assert.ok(fair.products.every((p) => shop.more!.get(p)!.regular[LAST]), 'only what every shown shop sells')
+          assert.equal(digits(s.total), sum, `${file} ${s.shop}`)
+          sums++
+        }
+        if (fair.missing.length || fair.out.length) {
+          const told = await page.locator('.lacks div').evaluateAll((all) => all.map((d) => d.querySelector('dt')!.textContent))
+          const real = gaps(data, basket, LAST)
+          assert.deepEqual(told, real.map((g) => data.shops[g.shop]!.name))
+          absent += real.reduce((n, g) => n + g.products.length, 0)
+          const verdict = await page.locator('.verdict').innerText()
+          if (fair.missing.length && fair.products.length) assert.ok(verdict.includes(`Comparamos ${fair.products.length} de tus ${basket.size}`), verdict)
+        }
+        assert.deepEqual(errors, [])
+        await page.context().close()
+      }
+    }
+    return `${sums} totals in 18 carts, ${absent} gaps told`
+  },
+
+  async 'links from before the large catalogue open the same cart'(browser) {
+    const old = '7793704000928_7790895000997x2_7791293043791_7790742348302x6'
+    const { page } = await visit(browser, `?l=es&r=cuyo&p=1&b=${old}`)
+    await page.waitForSelector('.strip')
+    assert.equal(await page.locator('.ticket li').count(), 4)
+    assert.ok(page.url().includes(`b=${old}`) && page.url().includes('r=cuyo'), page.url())
+    const gone = await visit(browser, `?l=es&still&b=${old}_7790000000001`)
+    await gone.page.getByText('Un producto de esta dirección ya no se vende').waitFor()
+    assert.equal(await gone.page.locator('.ticket li').count(), 4)
+    return 'ok'
+  },
+
+  async 'the map prices a product of the large catalogue in every branch'(browser) {
+    const p = whole.products.findIndex((x, i) => i >= whole.first && x.shops! >= 8)
+    const count = load<{ branches: unknown[] }>('branches').branches.length
+    const { file, start, size } = shelf(p)
+    const real = [...readBranchPrices(bytes(`branches/${file}`), size, count)[p - start]!.regular].filter(Boolean)
+    const { page, errors } = await visit(browser, `?l=es&still&b=${whole.products[p]!.code}`)
+    await page.locator('.places').scrollIntoViewIfNeeded()
+    await page.waitForSelector('.best li')
+    await page.getByRole('button', { name: 'Todo el país' }).click()
+    await page.getByRole('heading', { name: 'cadena en el país' }).waitFor()
+    const cheapest = Math.min(...(await page.locator('.best li .v').allInnerTexts()).map(digits))
+    assert.equal(cheapest, Math.min(...real))
+    assert.deepEqual(errors, [])
+    return `${whole.products[p]!.es}: ${real.length} branches, from $${cheapest}`
+  },
+
+  async 'when a file of the catalogue fails, the page says it and tries again'(browser) {
+    const { page } = await visit(browser)
+    let broken = true
+    await page.route(/goods\.json|prices\//, (r) => (broken ? r.abort() : r.continue()))
+    await page.getByRole('searchbox').fill('detergente')
+    const again = page.locator('.answer').getByRole('button', { name: 'Probar otra vez' })
+    await again.waitFor()
+    broken = false
+    await again.click()
+    await page.locator('.answer').filter({ hasText: /\d+ productos/ }).waitFor()
+    await page.waitForFunction(() => !document.querySelector('.cards')!.textContent!.includes('…'))
+    return 'recovered'
   },
 
   async 'the long receipt adds up, line by line'(browser) {
@@ -263,6 +439,9 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
       const { page } = await visit(browser, `?l=${l}&still`, { viewport: { width, height: 900 }, reducedMotion: 'reduce' })
       await page.locator('.places').scrollIntoViewIfNeeded()
       await page.waitForSelector('.best li')
+      // With an answer on the shelf, and a cart in which something is missing.
+      await page.getByRole('searchbox').fill('vino')
+      await page.locator('.answer').filter({ hasText: /\d/ }).waitFor()
       await page.evaluate(axe)
       const result = await page.evaluate(() =>
         (window as unknown as { axe: { run: () => Promise<{ violations: { id: string; nodes: { html: string }[] }[] }> } }).axe.run(),
@@ -289,11 +468,18 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
               const session = await page.context().newCDPSession(page)
               await session.send('Page.setFontSizes', { fontSizes: { standard: letters } })
             }
+            await page.getByRole('searchbox').fill(l === 'es' ? 'acondicionador' : 'dog food')
+            await page.locator('.answer').filter({ hasText: /\d/ }).waitFor()
             await page.locator('.proof').scrollIntoViewIfNeeded()
             await settled(page)
             const found = await page.evaluate(() => {
               const out: string[] = []
-              if (document.documentElement.scrollWidth > innerWidth) out.push('the page is too wide')
+              if (document.documentElement.scrollWidth > innerWidth) {
+                const wide = [...document.querySelectorAll('main *')].filter(
+                  (e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.strips, .aisles, svg'),
+                )
+                out.push(`the page is too wide: ${wide.slice(0, 3).map((e) => `${e.tagName}.${e.className} ${e.textContent!.slice(0, 40)}`)}`)
+              }
               for (const box of document.querySelectorAll('.card .p, .card .n, .tag b, .strip .sum b, .ticket .v, .where p')) {
                 const holder = box.closest('.card, .strip, .ticket, .where')!.getBoundingClientRect()
                 const range = document.createRange()
@@ -317,6 +503,7 @@ const checks: Record<string, (browser: Browser) => Promise<string>> = {
 const only = process.argv[2]
 const server = await preview({
   root: new URL('..', import.meta.url).pathname.replace(/^\/(\w:)/, '$1'),
+  build: { outDir: process.env.DIST ?? 'dist' },
   preview: { port: PORT, strictPort: true },
 })
 // The page has no 3D, so the check does not need a graphics card.

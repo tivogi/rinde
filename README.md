@@ -1,4 +1,6 @@
-# Ticket Largo
+# Rinde
+
+*Rendir*, in Spanish: to make money go further.
 
 The same groceries hang from one rail, a receipt for every supermarket in Argentina. **Each one is as long as its price.** Push the cart through the months and watch the red part grow.
 
@@ -11,7 +13,8 @@ Fourteen products cost from $89,697 to $95,696 in Greater Buenos Aires on 23 Dec
 ## What is in it
 
 - **1.3 billion prices** over 107 days, from August 2024. Every large chain in Argentina must report its prices to the government every day.
-- **A cart you fill yourself** from 118 products, in six regions and up to ten chains, with or without that day's offers. The address of the page holds the cart, so a link shares it.
+- **18,237 products compared.** Each one is sold by two companies or more in the same region, under the same bar code: 5.9 million prices, by month and supermarket. Search them without accents and with a wrong letter, or browse 116 types.
+- **A cart you fill yourself**, in six regions and up to ten chains, with or without that day's offers. The page says what each supermarket is missing, and marks a price taken from another month. The address holds the cart, so a link shares it.
 - **A map of 2,382 branches** that says where your own cart costs less, down to the street.
 - **A test against the statistics office**, with the rules written before the results. It includes the part that failed.
 
@@ -47,9 +50,10 @@ flowchart LR
 
 - **The collector came first**, because the source erases every file after a week. It runs by itself every day at 19:00. The models and the page run while Dagster is open, and catch up with the days they missed.
 - **Fair comparisons.** Same bar codes, same quantities, both dates. The browser looks for the largest set of shops that list the same products, and names what stays out ([ADR 0003](docs/adr/0003-matched-basket.md)).
+- **Names by written rules.** Each chain shortens every product in its own way: `JABON LIQ CUIDADO RECONF DOVE REP X 220 CC`. Tables of abbreviations, brands and types turn that into one name, always the same, without a model ([ADR 0009](docs/adr/0009-every-product-two-companies-sell.md)). In a random sample of 200, the name says which product it is in 193 and the type is right in 189 ([sample](warehouse/checks/names_sample.csv)).
 - **Gaps are marked and never invented** ([ADR 0004](docs/adr/0004-gaps-stay-gaps.md)).
 - **A strange day cannot break the page.** The export checks the new files against the live ones and refuses a jump that makes no sense.
-- **No server.** The prices of every product in every branch travel in 69 KB, and the browser does the sums.
+- **No server.** Some 230 KB open the page. The names arrive when somebody opens the search, and the prices 48 products at a time, when they are about to be seen. The browser does the sums.
 
 More in [ARCHITECTURE](docs/ARCHITECTURE.md), [DESIGN](docs/DESIGN.md) and the [decisions](docs/adr/README.md).
 
@@ -72,7 +76,7 @@ Tests: `uv run pytest` in `collector` and `warehouse`; `npm test`, `npm run buil
 
 ## Limits
 
-Only large retailers report: no corner shops, butchers or markets. Discounts from banks are not in the data. Before December 2026 there is one day a week at best, and none from April to June 2026 in the public copies we know. This is not the official price index.
+Only large retailers report: no corner shops, butchers or markets. Discounts from banks are not in the data. Meat, bread and cheese by weight stay out, because each shop has its own codes for them. A product that a single company sells stays out too. Before December 2026 there is one day a week at best, and none from April to June 2026 in the public copies we know. This is not the official price index.
 
 The cart that opens the page was chosen by hand, and changed once after its results were known, because in Greater Buenos Aires the first one could only be compared on 10 of its 14 products and in 8 of 10 shops. The first one rose from 60% to 71% there, and this one from 64% to 79%. Your own cart will give another number: that is what the page is for.
 

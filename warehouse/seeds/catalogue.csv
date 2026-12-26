@@ -61,7 +61,7 @@ code,name_es,name_en,size,aisle,on_the_receipt,in_the_basket
 7790742223104,Queso rallado La Serenísima,La Serenísima grated cheese,130 g,fresh,QUESO RALLADO,0
 7790742102805,Ricota García,García ricotta,500 g,fresh,RICOTA GARCIA,0
 7790079010828,Salchichas Paladini,Paladini sausages,225 g,fresh,SALCHICHAS,2
-7790670050650,Hamburguesas Paty,Paty hamburgers,4 unidades,fresh,PATY X4,0
+7790670050650,Hamburguesas Paty,Paty hamburgers,4 unidades,frozen,PATY X4,0
 7790070622020,Tapas de empanadas La Salteña,La Salteña empanada wrappers,330 g,fresh,TAPAS EMPANADA,0
 7790070622037,Tapas de tarta La Salteña,La Salteña pie crust,400 g,fresh,TAPAS TARTA,0
 7790070621863,Ravioles La Salteña,La Salteña ravioli,450 g,fresh,RAVIOLES,0
@@ -89,12 +89,12 @@ code,name_es,name_en,size,aisle,on_the_receipt,in_the_basket
 7799155000135,"Agua Villa del Sur, bidón","Villa del Sur water, large","6,2 L",drinks,"AGUA BIDON 6,2",0
 7622201705961,Jugo Tang naranja,Tang orange drink powder,15 g,drinks,TANG NARANJA,0
 7790950133318,Terma serrano,Terma herbal drink,"1,35 L",drinks,TERMA SERRANO,0
-7792798007387,Cerveza Quilmes retornable,"Quilmes beer, returnable",1 L,drinks,QUILMES 1L,0
-7793147009199,"Cerveza Heineken, lata","Heineken beer, can",473 ml,drinks,HEINEKEN LATA,0
-7790290101602,Fernet Branca,Fernet Branca,750 ml,drinks,FERNET BRANCA,0
-7790950000160,Gancia americano,Gancia aperitif,950 ml,drinks,GANCIA,0
-7791843008294,Vino tinto Viñas de Balbo,Viñas de Balbo red wine,"1,125 L",drinks,VINO BALBO,0
-7791540053351,Vino tinto Termidor,Termidor red wine,1 L,drinks,VINO TERMIDOR,0
+7792798007387,Cerveza Quilmes retornable,"Quilmes beer, returnable",1 L,alcohol,QUILMES 1L,0
+7793147009199,"Cerveza Heineken, lata","Heineken beer, can",473 ml,alcohol,HEINEKEN LATA,0
+7790290101602,Fernet Branca,Fernet Branca,750 ml,alcohol,FERNET BRANCA,0
+7790950000160,Gancia americano,Gancia aperitif,950 ml,alcohol,GANCIA,0
+7791843008294,Vino tinto Viñas de Balbo,Viñas de Balbo red wine,"1,125 L",alcohol,VINO BALBO,0
+7791540053351,Vino tinto Termidor,Termidor red wine,1 L,alcohol,VINO TERMIDOR,0
 7790132098459,Lavandina Ayudín,Ayudín bleach,1 L,cleaning,LAVANDINA,0
 7791290794061,Detergente Cif limón,Cif lemon dish soap,500 ml,cleaning,DETERGENTE CIF,0
 7790990003046,Detergente Magistral,Magistral dish soap,750 ml,cleaning,MAGISTRAL,0
@@ -114,6 +114,6 @@ code,name_es,name_en,size,aisle,on_the_receipt,in_the_basket
 7791293043791,Desodorante Axe,Axe deodorant,150 ml,care,DESOD AXE,0
 7791293049502,Desodorante Rexona,Rexona deodorant,150 ml,care,DESOD REXONA,0
 7790064000261,Algodón Estrella,Estrella cotton wool,75 g,care,ALGODON,0
-7790250042068,Pañales Babysec G,"Babysec nappies, large",40 unidades,care,BABYSEC G,0
-7794626011023,Toallitas húmedas Huggies,Huggies wet wipes,48 unidades,care,TOALLITAS,0
+7790250042068,Pañales Babysec G,"Babysec nappies, large",40 unidades,baby,BABYSEC G,0
+7794626011023,Toallitas húmedas Huggies,Huggies wet wipes,48 unidades,baby,TOALLITAS,0
 7790010002776,Toallas Siempre Libre,Siempre Libre pads,8 unidades,care,SIEMPRE LIBRE,0

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Catalogue and calendar",
-  "description": "What the page needs before it knows the region.",
+  "description": "What the page needs before it knows the region, and the first products. The rest are in goods.json.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,7 +10,8 @@
     "prices_read",
     "months",
     "regions",
-    "products"
+    "products",
+    "whole"
   ],
   "properties": {
     "updated": {
@@ -116,10 +117,15 @@
             "enum": [
               "pantry",
               "fresh",
+              "frozen",
               "sweets",
               "drinks",
+              "alcohol",
               "cleaning",
-              "care"
+              "care",
+              "baby",
+              "pets",
+              "home"
             ]
           },
           "line": {
@@ -131,6 +137,36 @@
             "type": "integer",
             "minimum": 0
           }
+        }
+      }
+    },
+    "whole": {
+      "type": "object",
+      "description": "How large the whole catalogue is, and how its prices are split in files (see packed.md).",
+      "additionalProperties": false,
+      "required": [
+        "products",
+        "prices",
+        "shard",
+        "stamp"
+      ],
+      "properties": {
+        "products": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prices": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shard": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stamp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
         }
       }
     }

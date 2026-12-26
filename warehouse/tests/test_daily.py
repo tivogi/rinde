@@ -77,6 +77,35 @@ def test_a_usual_day_takes_its_place(tmp_path):
     assert not list(live.glob("*.part"))
 
 
+def test_the_large_catalogue_cannot_shrink_in_silence(tmp_path):
+    live, new = page(), page(updated="2026-12-23")
+    live["index"]["whole"], new["index"]["whole"] = {"products": 1000}, {"products": 700}
+    (problem,) = [p for p in publish.compare(_views(live), _views(new)) if "products" in p]
+    assert problem == "the products compared fell from 1000 to 700"
+    new["index"]["whole"] = {"products": 900}
+    assert publish.compare(_views(live), _views(new)) == []
+
+
+def test_files_of_prices_that_are_no_longer_written_leave_the_page(tmp_path):
+    live, new = tmp_path / "live", tmp_path / "new"
+    for folder, count in ((live, 3), (new, 2)):
+        save(folder, page())
+        (folder / "prices" / "gba").mkdir(parents=True)
+        for n in range(count):
+            (folder / "prices" / "gba" / f"{n:03}.bin").write_bytes(folder.name.encode())
+    publish.swap(new, live)
+    assert {f.name: f.read_bytes() for f in (live / "prices" / "gba").iterdir()} == {
+        "000.bin": b"new",
+        "001.bin": b"new",
+    }
+
+
+def _views(files):
+    """The files as `compare` takes them."""
+    regions = {r["id"]: files[r["file"]] for r in files["index"]["regions"]}
+    return {"index": files["index"], "branches": files["branches"], "regions": regions}
+
+
 def test_a_shop_that_was_silent_for_long_leaves_by_itself():
     old, new = (publish_view(page(updated=day, shops=n)) for day, n in (("2026-12-22", 2), ("2027-01-02", 1)))
     assert publish.compare(old, new) == []

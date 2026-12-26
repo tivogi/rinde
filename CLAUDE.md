@@ -1,4 +1,4 @@
-# Ticket Largo
+# Rinde
 
 The same groceries in every Argentine supermarket, each receipt as long as its price, built on the prices that chains report to the government every day.
 
@@ -32,7 +32,8 @@ npm run e2e                                   # needs CHROMIUM=path to a Chromiu
 6. No price index on the page. It is not the official one, and it loses to a simple rival.
 7. The page reads only files that follow `contracts/`.
 8. Red means that a price rose, and nothing else.
-9. Numbers in the documents come from `docs/evaluation.json` or from a command written next to them.
+9. The name, type and size of a product come from the tables in `warehouse/rules/`. Fix the table, never the result.
+10. Numbers in the documents come from `docs/evaluation.json` or from a command written next to them.
 
 ## Done means
 

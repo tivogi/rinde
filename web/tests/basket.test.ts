@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { byChain, compare, distance, firstPrice, growth, priceAt, ranked, rate, receipt } from '../src/basket.ts'
+import {
+  byChain, cheapestAt, compare, distance, firstPrice, gaps, growth, priceAt, ranked, rate, receipt, reported, since,
+} from '../src/basket.ts'
 import { type Index, joinBranches, type Region, type Shop } from '../src/data.ts'
 import { opening } from '../src/state.ts'
 
@@ -44,7 +46,7 @@ describe('prices', () => {
 describe('comparison', () => {
   it('leaves out what one of the shops does not list', () => {
     const c = compare(region(shop('a', [[1, 1, 1], [2, 2, 2]]), shop('b', [[1, 1, 1], [2, 2, null]])), basket, 0, 1, false)
-    expect(c).toEqual({ shops: [0, 1], products: [0, 1], out: [], missing: [2] })
+    expect(c).toEqual({ shops: [0, 1], products: [0, 1], out: [], missing: [2], recent: [] })
   })
   it('leaves out a shop that would leave nothing to compare', () => {
     const c = compare(
@@ -80,6 +82,48 @@ describe('comparison', () => {
     const all = region(shop('dear', [[9], [9]]), shop('none', [[null], [null]]), shop('cheap', [[5], [5]]))
     const receipts = [0, 1, 2].map((s) => receipt(all, s, [0], new Map([[0, 1]]), 0, 1, false))
     expect(ranked(receipts).map((r) => r.shop)).toEqual([2, 0, 1])
+  })
+})
+
+describe('products of the whole catalogue', () => {
+  const row = (...regular: number[]) => ({ regular: Uint32Array.from(regular), promo: Uint32Array.from(regular) })
+  /** Product 3 came later: two shops list it, one of them from the second month, and the third one never did. */
+  const three = region(
+    { ...shop('a', [[1, 1, 1], [2, 2, 2], [3, 3, 3]]), more: new Map([[3, row(50, 60, 70)]]) },
+    { ...shop('b', [[1, 1, 1], [2, 2, 2], [3, 3, 3]]), more: new Map([[3, row(0, 55, 65)]]) },
+    shop('c', [[1, 1, 1], [2, 2, 2], [3, 3, 3]]),
+  )
+  it('reads them like the first ones, and a zero is no price', () => {
+    expect(reported(three.shops[0]!, 2, 3, false)).toBe(70)
+    expect(reported(three.shops[1]!, 0, 3, false)).toBeNull()
+    expect(reported(three.shops[2]!, 0, 3, false)).toBeNull()
+  })
+  it('tells what each shop lacks', () => {
+    expect(gaps(three, new Map([[0, 1], [3, 1]]), 2)).toEqual([{ shop: 2, products: [3] }])
+  })
+  it('compares two shops before showing one alone', () => {
+    const only = compare(three, new Map([[3, 1]]), 0, 2, false)
+    expect(only).toEqual({ shops: [0, 1], products: [3], out: [2], missing: [], recent: [] })
+  })
+  it('never adds up a product that one of the shown shops does not sell', () => {
+    const c = compare(three, new Map([[0, 1], [1, 1], [3, 1]]), 0, 2, false)
+    for (const s of c.shops) for (const p of c.products) expect(reported(three.shops[s]!, 2, p, false)).not.toBeNull()
+    expect([...c.products, ...c.missing].sort()).toEqual([0, 1, 3])
+  })
+  it('knows a product that is too new, and from which month it can be compared', () => {
+    const late = region(
+      { ...shop('a', [[1], [2], [3], [4], [5]]), more: new Map([[3, row(0, 0, 0, 60, 70)]]) },
+      { ...shop('b', [[1], [2], [3], [4], [5]]), more: new Map([[3, row(0, 0, 0, 0, 65)]]) },
+    )
+    const c = compare(late, new Map([[0, 1], [3, 1]]), 0, 4, false)
+    expect([c.missing, c.recent]).toEqual([[3], [3]])
+    // Its first price may be up to two months late, and that is said next to it.
+    expect(since(late, [3], 4, false)).toBe(2)
+    expect(since(late, [0], 4, false)).toBe(0)
+  })
+  it('finds who asks less among those that list it', () => {
+    expect(cheapestAt(three, 0, 2, 3, false)).toEqual({ shop: 1, price: { value: 65, borrowed: false } })
+    expect(cheapestAt(three, 0, 2, 9, false)).toBeNull()
   })
 })
 

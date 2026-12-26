@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type Basket, compare, ranked, receipt } from './basket.ts'
-import { type Index, type Region, readIndex, readRegion } from './data.ts'
+import { type Catalogue, isHere, joinPrices, type Region, readGoods, readIndex, readPrices, readRegion } from './data.ts'
 import { Evidence } from './Evidence.tsx'
 import { Hanging } from './Hanging.tsx'
 import { MapSection } from './MapSection.tsx'
 import { Shelf } from './Shelf.tsx'
-import { type Choice, opening, read, write } from './state.ts'
+import { type Choice, opening, read, unknown, write } from './state.ts'
 import { Ticket } from './Ticket.tsx'
 import { Timeline } from './Timeline.tsx'
 import { useReplay } from './useReplay.ts'
@@ -19,26 +19,33 @@ const firstLang = () => {
 }
 
 export function App() {
-  const [index, setIndex] = useState<Index | null>(null)
+  const [index, setIndex] = useState<Catalogue | null>(null)
   const [region, setRegion] = useState<Region | null>(null)
   const [choice, setChoice] = useState<Choice | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   /** A region that did not load. The page stays on the one it had. */
   const [missing, setMissing] = useState<string | null>(null)
+  /** Products of a shared address that are not compared any more. */
+  const [gone, setGone] = useState(0)
+  /** What did not load, to ask for it again: the whole catalogue or some prices. */
+  const [late, setLate] = useState<(() => void) | null>(null)
   const wanted = useRef('')
 
   useEffect(() => {
     let alive = true
     setFailed(false)
     const open = async () => {
-      const data = await readIndex()
+      let data = await readIndex()
+      if (unknown(location.search, data).length) data = await readGoods(data)
       const first = read(location.search, data, browserLang)
-      const prices = await readRegion(data.regions.find((r) => r.id === first.region)!.file)
+      const { file } = data.regions.find((r) => r.id === first.region)!
+      const [prices, more] = await Promise.all([readRegion(file), readPrices(data, file, first.basket.keys())])
       if (!alive) return
       setIndex(data)
-      setRegion(prices)
+      setRegion(joinPrices(prices, more))
       setChoice(first)
+      setGone(unknown(location.search, data).length)
     }
     open().catch(() => alive && setFailed(true))
     return () => {
@@ -49,15 +56,40 @@ export function App() {
   const goTo = (id: string) => {
     wanted.current = id
     setMissing(null)
-    readRegion(index!.regions.find((r) => r.id === id)!.file).then(
-      (prices) => {
+    const { file } = index!.regions.find((r) => r.id === id)!
+    Promise.all([readRegion(file), readPrices(index!, file, choice!.basket.keys())]).then(
+      ([prices, more]) => {
         if (wanted.current !== id) return
-        setRegion(prices)
+        setRegion(joinPrices(prices, more))
         setChoice((c) => c && { ...c, region: id, shop: null, town: null })
       },
       () => wanted.current === id && setMissing(id),
     )
   }
+
+  /** Brings the whole catalogue when somebody is about to look for something in it. */
+  const fetchGoods = useCallback(() => {
+    if (!index || index.types.length) return
+    setLate(null)
+    readGoods(index).then(
+      (whole) => startTransition(() => setIndex(whole)),
+      () => setLate(() => fetchGoods),
+    )
+  }, [index])
+
+  /** Brings the prices of the products on screen, and of those in the cart. */
+  const place = region?.region
+  const fetchPrices = useCallback(
+    (products: readonly number[]) => {
+      if (!index || !place) return
+      setLate(null)
+      readPrices(index, index.regions.find((r) => r.id === place)!.file, products).then(
+        (more) => setRegion((now) => (now?.region === place ? joinPrices(now, more) : now)),
+        () => setLate(() => () => fetchPrices(products)),
+      )
+    },
+    [index, place],
+  )
 
   useEffect(() => {
     if (index && choice) history.replaceState(null, '', write(choice, index) + location.hash)
@@ -66,7 +98,7 @@ export function App() {
   const lang = choice?.lang ?? firstLang()
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = `Ticket Largo. ${WORDS[lang].title}`
+    document.title = `Rinde. ${WORDS[lang].title}`
   }, [lang])
 
   if (failed) {
@@ -86,20 +118,47 @@ export function App() {
       </main>
     )
   }
-  return <Page index={index} region={region} choice={choice} setChoice={setChoice} missing={missing} onRegion={goTo} />
+  return (
+    <Page
+      index={index}
+      region={region}
+      choice={choice}
+      setChoice={setChoice}
+      missing={missing}
+      gone={gone}
+      late={late}
+      onRegion={goTo}
+      onGoods={fetchGoods}
+      onPrices={fetchPrices}
+    />
+  )
 }
 
 interface PageProps {
-  index: Index
+  index: Catalogue
   region: Region
   choice: Choice
   setChoice: (change: (c: Choice | null) => Choice | null) => void
   missing: string | null
+  gone: number
+  late: (() => void) | null
   onRegion: (id: string) => void
+  onGoods: () => void
+  onPrices: (products: readonly number[]) => void
 }
 
-function Page({ index, region, choice, setChoice, missing, onRegion }: PageProps) {
-  const { basket, from, month, promo, lang } = choice
+function Page(props: PageProps) {
+  const { index, region, choice, setChoice, missing, gone, late, onRegion, onGoods, onPrices } = props
+  const { from, month, promo, lang } = choice
+  /** A product counts from the moment its prices are here, so nothing is said to be missing before looking. */
+  const basket = useMemo(
+    () => new Map([...choice.basket].filter(([p]) => isHere(index, region, p))),
+    [index, region, choice.basket],
+  )
+  const coming = [...choice.basket.keys()].filter((p) => !isHere(index, region, p)).join()
+  useEffect(() => {
+    if (coming) onPrices(coming.split(',').map(Number))
+  }, [coming, onPrices])
   const t = WORDS[lang]
   const w = useMemo(() => writer(lang), [lang])
   const last = index.months.length - 1
@@ -148,7 +207,9 @@ function Page({ index, region, choice, setChoice, missing, onRegion }: PageProps
         <div className="priced">
           <section className="offer" aria-labelledby="title">
             <header className="top">
-              <p className="name">Ticket Largo</p>
+              <p className="name">
+                Rinde <small>{t.motto}</small>
+              </p>
               <div className="picks">
                 <label>
                   <span>{t.region}</span>
@@ -220,8 +281,11 @@ function Page({ index, region, choice, setChoice, missing, onRegion }: PageProps
               lang={lang}
               t={t}
               w={w}
+              gone={gone}
+              promo={promo}
               onOpen={showTicket}
               onReset={() => setBasket(opening(index))}
+              onFrom={(m) => change({ from: m, month: last })}
             />
           </section>
           <Timeline
@@ -238,14 +302,18 @@ function Page({ index, region, choice, setChoice, missing, onRegion }: PageProps
           <section className="build" aria-labelledby="build">
             <Shelf
               index={index}
-              shop={region.shops[shop]!}
-              basket={basket}
+              region={region}
+              shop={shop}
+              basket={choice.basket}
               from={from}
               month={month}
               promo={promo}
               lang={lang}
               t={t}
               w={w}
+              late={late}
+              onGoods={onGoods}
+              onPrices={onPrices}
               onChange={setBasket}
             />
             <Ticket
@@ -289,6 +357,7 @@ function Page({ index, region, choice, setChoice, missing, onRegion }: PageProps
           </p>
           <p>{t.mapNote}</p>
           <p>
+            {t.meaning}{' '}
             <strong>{t.made}</strong>{' '}
             {import.meta.env.VITE_REPO ? <a href={import.meta.env.VITE_REPO}>{t.code}</a> : null}
           </p>

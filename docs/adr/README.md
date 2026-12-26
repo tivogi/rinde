@@ -10,3 +10,4 @@
 | [0006](0006-earliest-word.md) | The first word that a rule knows decides the class | Accepted |
 | [0007](0007-no-index-on-the-page.md) | The page shows baskets and no price index | Accepted |
 | [0008](0008-small-files-no-server.md) | Small files and no server | Accepted |
+| [0009](0009-every-product-two-companies-sell.md) | Every product that two companies sell, named by written rules | Accepted |

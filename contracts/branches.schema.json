@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Branches on the map",
-  "description": "Each branch is [shop, town, region, latitude, longitude, address]. Its prices are in branches.bin: unsigned 16-bit integers, little endian, branches by products, first the shelf and then the promotions.",
+  "description": "Each branch is [shop, town, region, latitude, longitude, address]. Its prices are in branches.bin, compressed with zlib: unsigned 16-bit integers, little endian, branches by products, first the shelf and then the promotions.",
   "type": "object",
   "additionalProperties": false,
   "required": [

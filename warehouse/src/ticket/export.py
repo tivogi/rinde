@@ -2,13 +2,15 @@
 
 import csv
 import json
+import shutil
+import zlib
 from pathlib import Path
 
 import duckdb
 import jsonschema
 import numpy as np
 
-from ticket import places
+from ticket import catalog, places
 
 REGIONS = {
     "GBA": ("Gran Buenos Aires", "Greater Buenos Aires"),
@@ -18,30 +20,52 @@ REGIONS = {
     "Cuyo": ("Cuyo", "Cuyo"),
     "Patagonia": ("Patagonia", "Patagonia"),
 }
-MOST_SHOPS = 10
-ENOUGH_PRODUCTS = 0.5  # of the catalogue, on the last month
-ENOUGH_BRANCHES = 3
+AISLES = [
+    *("pantry", "fresh", "frozen", "sweets", "drinks", "alcohol"),
+    *("cleaning", "care", "baby", "pets", "home"),
+]
 LARGEST = 65_535  # pesos that fit in two bytes
 
 
 def export(
     database: Path, evaluation: dict, promise: dict | None, towns: Path, contracts: Path, out: Path
 ) -> None:
+    for folder in ("prices", "branches"):  # yesterday's catalogue may have had more files
+        shutil.rmtree(out / folder, ignore_errors=True)
     out.mkdir(parents=True, exist_ok=True)
     with duckdb.connect(str(database), read_only=True) as con:
         index = catalogue(con)
         codes = [p["code"] for p in index["products"]]
         months = [m["month"] for m in index["months"]]
-        for region in REGIONS:
-            content = shops_of(con, region, codes, months)
+        regions = {region: shops_of(con, region, codes, months) for region in REGIONS}
+        for region, content in regions.items():
             _write(out / f"{region.lower()}.json", content, contracts / "region.schema.json")
-        branches, prices = branches_of(con, codes, official_towns(towns))
+        branches, prices, ids = branches_of(con, codes, official_towns(towns))
+        goods, first = catalog.read(con, list(REGIONS))
+        shops = {region: [s["id"] for s in content["shops"]] for region, content in regions.items()}
+        stamp = catalog.stamp(index["updated"], goods, shops)
+        found = catalog.index(goods, [first[c] for c in codes], stamp)
+        _write(out / "goods.json", found, contracts / "goods.schema.json")
+        many = sum(
+            catalog.save(
+                out / "prices" / region.lower(),
+                catalog.month_files(con, goods, region, shops[region], months, stamp),
+            )
+            for region in REGIONS
+        )
+        catalog.save(out / "branches", catalog.branch_files(con, goods, ids, stamp))
+        index["whole"] = {
+            "products": len(codes) + len(goods),
+            "prices": many + sum(_listed(content) for content in regions.values()),
+            "shard": catalog.SHARD,
+            "stamp": stamp,
+        }
         goods = {
             code: (es, en) for code, es, en in con.sql("select good, name_es, name_en from goods").fetchall()
         }
     _write(out / "index.json", index, contracts / "index.schema.json")
     _write(out / "branches.json", branches, contracts / "branches.schema.json")
-    (out / "branches.bin").write_bytes(prices.astype("<u2").tobytes())
+    (out / "branches.bin").write_bytes(zlib.compress(prices.astype("<u2").tobytes(), 9))
     proof = evidence(evaluation, promise, goods)
     _write(out / "evidence.json", proof, contracts / "evidence.schema.json")
 
@@ -50,8 +74,7 @@ def catalogue(con: duckdb.DuckDBPyConnection) -> dict:
     products = con.sql(
         "select code, name_es, name_en, size, aisle, on_the_receipt, in_the_basket from catalogue"
     ).fetchall()
-    order = ["pantry", "fresh", "sweets", "drinks", "cleaning", "care"]
-    products.sort(key=lambda p: order.index(p[4]))
+    products.sort(key=lambda p: AISLES.index(p[4]))
     months = con.sql(
         "select month, any_value(month_day) from mart_snapshots group by 1 order by 1"
     ).fetchall()
@@ -70,28 +93,14 @@ def catalogue(con: duckdb.DuckDBPyConnection) -> dict:
 
 
 def shops_of(con: duckdb.DuckDBPyConnection, region: str, codes: list[str], months: list[str]) -> dict:
-    """The shops with most branches in the region that sell at least half of the catalogue."""
+    """What each shop of the region asked for the first products of the page."""
     chosen = con.execute(
-        """
-        select t.banner, any_value(s.name), max(t.branches), count(*) as products
-        from mart_ticket as t inner join shops as s on t.banner = s.banner
-        where t.region = $region and t.month = $last and not t.doubtful
-        group by t.banner
-        having count(*) >= $enough and max(t.branches) >= $branches
-        order by max(t.branches) desc, t.banner limit $most
-        """,
-        {
-            "region": region,
-            "last": months[-1],
-            "enough": ENOUGH_PRODUCTS * len(codes),
-            "branches": ENOUGH_BRANCHES,
-            "most": MOST_SHOPS,
-        },
+        "select banner, name, branches from mart_shops where region = ? order by place", [region]
     ).fetchall()
     place = {c: i for i, c in enumerate(codes)}
     when = {m: i for i, m in enumerate(months)}
     shops = []
-    for banner, name, branches, _ in chosen:
+    for banner, name, branches in chosen:
         days: list[str | None] = [None] * len(months)
         regular: list[list[int | None]] = [[None] * len(codes) for _ in months]
         promo: list[dict[str, int]] = [{} for _ in months]
@@ -121,10 +130,16 @@ def shops_of(con: duckdb.DuckDBPyConnection, region: str, codes: list[str], mont
     return {"region": region, "shops": shops}
 
 
+def _listed(region: dict) -> int:
+    return sum(price is not None for s in region["shops"] for month in s["regular"] for price in month)
+
+
 def branches_of(
     con: duckdb.DuckDBPyConnection, codes: list[str], official: dict[str, str]
-) -> tuple[dict, np.ndarray]:
-    """Every branch, and a table of prices: branches by products, shelf first and then promotions.
+) -> tuple[dict, np.ndarray, list[str]]:
+    """Every branch, a table of prices and the ids of the branches, which stay out of the page.
+
+    The table is branches by products, shelf first and then promotions.
 
     Zero means that the branch does not list it. In the promotions, that the shelf price applies.
     """
@@ -163,24 +178,28 @@ def branches_of(
     days = dict(
         con.sql("select banner, max(day)::varchar from mart_branch_ticket group by banner").fetchall()
     )
-    return {
-        "shops": [names[k] for k in kinds],
-        "days": [days[k] for k in kinds],
-        "towns": towns,
-        "regions": regions,
-        "misplaced": everybody - len(rows),
-        "branches": [
-            [
-                kinds.index(r[1]),
-                number[found[i]],
-                regions.index(r[2]),
-                round(r[3], 4),
-                round(r[4], 4),
-                places.street(r[7]),
-            ]
-            for i, r in enumerate(rows)
-        ],
-    }, prices
+    return (
+        {
+            "shops": [names[k] for k in kinds],
+            "days": [days[k] for k in kinds],
+            "towns": towns,
+            "regions": regions,
+            "misplaced": everybody - len(rows),
+            "branches": [
+                [
+                    kinds.index(r[1]),
+                    number[found[i]],
+                    regions.index(r[2]),
+                    round(r[3], 4),
+                    round(r[4], 4),
+                    places.street(r[7]),
+                ]
+                for i, r in enumerate(rows)
+            ],
+        },
+        prices,
+        [r[0] for r in rows],
+    )
 
 
 def evidence(evaluation: dict, promise: dict | None, names: dict[str, tuple[str, str]]) -> dict:

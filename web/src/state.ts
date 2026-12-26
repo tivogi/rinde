@@ -1,7 +1,7 @@
 /** Everything the reader can choose, and how it travels in the address of the page. */
 
 import type { Basket } from './basket.ts'
-import type { Index } from './data.ts'
+import type { Catalogue, Index } from './data.ts'
 
 export type Lang = 'es' | 'en'
 export interface Choice {
@@ -18,8 +18,8 @@ export interface Choice {
 }
 
 export const MOST_UNITS = 24
-/** With one peso line per product, more than this does not fit in a hanging receipt. */
-export const MOST_PRODUCTS = 30
+/** The groceries of a month. The small lines of a hanging receipt share one, so more would still fit. */
+export const MOST_PRODUCTS = 60
 
 export const opening = (index: Index): Basket =>
   new Map(index.products.flatMap((p, i) => (p.start ? [[i, p.start] as const] : [])))
@@ -47,17 +47,30 @@ export function read(search: string, index: Index, browser: string): Choice {
   }
 }
 
+/** The codes and units of an address. */
+function asked(text: string): [code: string, units: number][] {
+  return text.split('_').slice(0, MOST_PRODUCTS).flatMap((part) => {
+    const [code = '', units = '1'] = part.split('x')
+    const count = Math.floor(Number(units))
+    return code && count >= 1 ? [[code, Math.min(count, MOST_UNITS)] as [string, number]] : []
+  })
+}
+
 function readBasket(text: string | null, index: Index): Basket {
   if (text === null) return opening(index)
   const place = new Map(index.products.map((p, i) => [p.code, i]))
-  const basket = new Map<number, number>()
-  for (const part of text.split('_').slice(0, MOST_PRODUCTS)) {
-    const [code = '', units = '1'] = part.split('x')
-    const product = place.get(code)
-    const count = Math.floor(Number(units))
-    if (product !== undefined && count >= 1) basket.set(product, Math.min(count, MOST_UNITS))
-  }
-  return basket
+  return new Map(
+    asked(text).flatMap(([code, units]) => {
+      const product = place.get(code)
+      return product === undefined ? [] : [[product, units] as const]
+    }),
+  )
+}
+
+/** The codes of an address that this index does not have. */
+export function unknown(search: string, index: Catalogue): string[] {
+  const place = new Set(index.products.map((p) => p.code))
+  return asked(new URLSearchParams(search).get('b') ?? '').flatMap(([code]) => (place.has(code) ? [] : [code]))
 }
 
 export function write(choice: Choice, index: Index): string {

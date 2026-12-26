@@ -51,14 +51,21 @@ def models(context: dg.AssetExecutionContext, dbt: DbtCliResource):
 
 @dg.asset(
     deps=[
-        get_asset_key_for_model([models], m) for m in ("mart_ticket", "mart_branch_ticket", "mart_coverage")
+        get_asset_key_for_model([models], m)
+        for m in (
+            "mart_ticket",
+            "mart_branch_ticket",
+            "mart_coverage",
+            "mart_branch_goods",
+            "int_descriptions",
+        )
     ],
     group_name="page",
     description="The files the page reads. If they look wrong, the ones from yesterday stay.",
 )
 def page_data() -> dg.MaterializeResult:
     cli.write_page()
-    files = sorted(cli.PAGE.glob("*.json"))
+    files = [file for file in cli.PAGE.rglob("*") if file.is_file()]
     return dg.MaterializeResult(metadata={"files": len(files), "bytes": sum(f.stat().st_size for f in files)})
 
 

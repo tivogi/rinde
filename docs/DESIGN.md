@@ -43,6 +43,15 @@ On a phone the receipts scroll sideways, the long receipt comes before the shelf
 
 The bar codes are real: they encode the number of each product. The unit price sits under the price because Argentine rules ask shops to show it.
 
+## The shelf with thousands of products
+
+The shelf looks the same with 118 products as with 18,000. It opens on the first ones, and the rest arrive when somebody touches the search, an aisle or "show more".
+
+- **Search.** It answers to the beginning of a word, without accents, with a wrong letter, to two words written as one ("cocacola"), to a size and to a bar code. When it guesses, it says so. What more supermarkets sell goes first.
+- **Aisles and types.** Eleven aisles, and inside each one a list of types with how many products it has. No tree and no filters on the side.
+- **A card always says where its price is from.** It is the supermarket of the receipt. If that one does not list the product, the cheapest that does, by its name.
+- **Holes are said, not hidden.** With any cart, the page says how many products it compares, which ones it leaves out and why, and under "what each supermarket is missing", the list of each one. If a product is newer than the first month, it offers the month from which everything can be compared.
+
 ## Motion
 
 | What moves | Why | How |
@@ -57,7 +66,7 @@ No motion library. The first sketch used `anime.js`; with the heights in CSS the
 
 ## States
 
-Loading, no connection with a way to try again, a region that did not load (the page stays as it was), empty cart, a region where nothing can be compared, a shop that was not reporting yet, a product a shop does not list, a borrowed price (`≈`), nothing moved, fewer than 60% of the basket in a branch (an empty dot), an unknown town.
+Loading, no connection with a way to try again, a region that did not load (the page stays as it was), empty cart, a region where nothing can be compared, a shop that was not reporting yet, a product a shop does not list, a borrowed price (`≈`), nothing moved, fewer than 60% of the basket in a branch (an empty dot), an unknown town. Of the search: names on their way, nothing found, found only in another region, a guess, a full cart (60 products), a file that did not load, and a link with a product that is no longer compared.
 
 ## References
 
@@ -76,4 +85,4 @@ Rounded cards with shadows, line charts as the main view, red and green for up a
 
 `?l=en` language, `?r=patagonia` region, `?m=2025-06` month, `?from=2025-12` first date, `?p=1` with offers, `?still` without the opening.
 
-`design/key-screen.html` is the first sketch, from when the project had one week of data and was called Changuito.
+`design/key-screen.html` is the first sketch, from when the project had one week of data and was called Changuito. After that, and until it could compare thousands of products, its name was Ticket Largo.

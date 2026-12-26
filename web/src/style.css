@@ -123,6 +123,12 @@ p {
   font-size: 1.15rem;
   margin-right: auto;
 }
+.name small {
+  margin-left: 0.7rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-stretch: 88%;
+}
 .picks {
   display: flex;
   flex-wrap: wrap;
@@ -370,6 +376,33 @@ h1 {
   width: 100%;
   max-width: 110ch;
 }
+.lacks {
+  width: 100%;
+}
+.lacks summary {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+  cursor: pointer;
+}
+.lacks dl {
+  columns: 22rem auto;
+  column-gap: 2.4rem;
+}
+.lacks dl div {
+  break-inside: avoid;
+  padding-bottom: 0.6rem;
+}
+.lacks dt {
+  font-weight: 800;
+}
+.lacks dd {
+  margin: 0;
+}
 
 /* The cart goes through the months. In the document it comes before the shelf, for whoever uses the
    keyboard. On the screen it stays at the foot while prices are in view. */
@@ -569,7 +602,17 @@ input::placeholder {
   opacity: 1;
 }
 .search {
-  flex: 0 1 260px;
+  flex: 0 1 320px;
+}
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+}
+.answer {
+  min-height: 1.45em;
+  font-weight: 650;
 }
 .aisles {
   display: flex;
@@ -586,8 +629,13 @@ input::placeholder {
   font-weight: 850;
   border-color: var(--blue);
 }
-.more {
+.rest {
   margin-top: 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  font-weight: 650;
 }
 .cards {
   display: grid;
@@ -626,16 +674,29 @@ input::placeholder {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto auto auto;
+  grid-template-rows: 1fr;
+  grid-auto-rows: auto;
   padding: 0.55rem 0.6rem 0.6rem;
   text-align: left;
   width: 100%;
 }
 .card .n {
+  overflow-wrap: anywhere;
   font-weight: 700;
   font-stretch: 82%;
   line-height: 1.15;
   min-height: 3.45em;
+}
+.card .n small {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.card .at {
+  font-size: 0.92rem;
+  font-weight: 750;
+  font-stretch: 84%;
+  line-height: 1.2;
 }
 .card .p {
   font-weight: 900;
@@ -1175,6 +1236,12 @@ details thead th {
     position: static;
   }
 }
+/* What the name means is also in the fine print. */
+@media (max-width: 80rem) {
+  .name small {
+    display: none;
+  }
+}
 @media (max-width: 62.5rem) {
   .dates span:nth-child(2):nth-last-child(n + 4),
   .dates span:nth-child(4):nth-last-child(n + 3) {
@@ -1258,6 +1325,8 @@ details thead th {
     justify-content: space-between;
     width: 100%;
     max-width: 24rem;
+    /* Two prices of six figures side by side, also with letters twice as big. */
+    font-stretch: 80%;
   }
   .ramp i {
     grid-row: 1;

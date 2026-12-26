@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { bars, modules, valid } from '../src/barcode.ts'
-import type { Index } from '../src/data.ts'
-import { opening, read, write } from '../src/state.ts'
+import { type Catalogue, type GoodsFile, type Index, joinGoods } from '../src/data.ts'
+import { opening, read, unknown, write } from '../src/state.ts'
 
-const index = JSON.parse(readFileSync(new URL('../public/data/index.json', import.meta.url), 'utf8')) as Index
+const load = <T,>(name: string) => JSON.parse(readFileSync(new URL(`../public/data/${name}`, import.meta.url), 'utf8')) as T
+const data = load<Index>('index.json')
+const index: Catalogue = { ...data, first: data.products.length, types: [] }
+const whole = joinGoods(index, load<GoodsFile>('goods.json'))
 
 describe('barcodes', () => {
   it('draws the example of the standard', () => {
@@ -14,9 +17,16 @@ describe('barcodes', () => {
     )
   })
   it('covers 95 modules', () => expect(modules(index.products[0]!.code)).toHaveLength(95))
-  it('starts with a bar', () => expect(bars(index.products[0]!.code)).toMatch(/^M0 0h1v1/))
+  it('starts with a bar', () => expect(bars(index.products[0]!.code).path).toMatch(/^M0 0h1v1/))
+  it('draws the short codes of small packs, and those of the United States', () => {
+    // 96385074, the usual example of EAN-8.
+    expect(modules('96385074')).toBe('1010001011010111101111010110111010101001110111001010001001011100101')
+    expect(modules('036000291452')).toBe(modules('0036000291452'))
+    expect(['96385074', '036000291452', '5901234123457'].every(valid)).toBe(true)
+    expect(['96385075', '036000291453', '5901234123456', '15901234123454'].some(valid)).toBe(false)
+  })
   it('has a right last digit in every product', () => {
-    expect(index.products.filter((p) => !valid(p.code)).map((p) => p.code)).toEqual([])
+    expect(whole.products.filter((p) => !valid(p.code)).map((p) => p.code)).toEqual([])
   })
 })
 
@@ -41,5 +51,21 @@ describe('address', () => {
     expect(c.region).toBe('GBA')
     expect(c.basket.size).toBe(0)
     expect(c.lang).toBe('es')
+  })
+  it('keeps the addresses from when the catalogue had 118 products', () => {
+    const old = '?l=es&r=cuyo&p=1&b=7793704000928_7790895000997x2_7791293043791'
+    expect(unknown(old, index)).toEqual([])
+    const [small, large] = [read(old, index, 'es'), read(old, whole, 'es')]
+    expect(large).toEqual(small)
+    expect([...small.basket.values()]).toEqual([1, 2, 1])
+    expect(write(large, whole)).toBe(old)
+  })
+  it('carries any product of the whole catalogue, and knows when it has to fetch it', () => {
+    const last = whole.products.length - 1
+    const c = { ...read('', whole, 'es'), basket: new Map([[0, 1], [last, 3]]) }
+    const address = write(c, whole)
+    expect(unknown(address, index)).toEqual([whole.products[last]!.code])
+    expect(unknown(address, whole)).toEqual([])
+    expect(read(address, whole, 'es').basket).toEqual(c.basket)
   })
 })

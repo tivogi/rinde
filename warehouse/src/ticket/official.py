@@ -36,7 +36,7 @@ def download(folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     for name, start in (*((f, b"Codigo;") for f in FILES), (GOODS, b"\xd0\xcf\x11\xe0")):
-        request = urllib.request.Request(BASE + name, headers={"User-Agent": "ticket-largo/1.0"})
+        request = urllib.request.Request(BASE + name, headers={"User-Agent": "rinde/1.0"})
         with urllib.request.urlopen(request, timeout=60, context=context) as answer:
             body = answer.read()
         if len(body) < SMALLEST or not body.startswith(start):

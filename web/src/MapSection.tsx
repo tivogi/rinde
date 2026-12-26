@@ -1,12 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { byChain, distance, quantile, rate } from './basket.ts'
-import { type Branches, type Index, readBranches, readOutline, type Ring } from './data.ts'
+import { type Branches, type Catalogue, readBranches, readBranchRows, readOutline, type Ring } from './data.ts'
 import { between, draw, fit, project, type Size, type View } from './map.ts'
 import type { Choice } from './state.ts'
 import type { Words, Writer } from './words.ts'
 
 interface Props {
-  index: Index
+  index: Catalogue
   choice: Choice
   regionName: string
   t: Words
@@ -60,6 +60,8 @@ export function MapSection({ index, choice, regionName, t, w, onTown }: Props) {
   const [branches, setBranches] = useState<Branches | null>(null)
   const [land, setLand] = useState<Ring[]>([])
   const [failed, setFailed] = useState(false)
+  /** The cart as the map shows it: a product joins when its prices arrive. */
+  const [basket, setBasket] = useState(choice.basket)
   const [size, setSize] = useState<Size>({ width: 0, height: 0 })
   const [text, setText] = useState(choice.town ?? '')
   const [country, setCountry] = useState(false)
@@ -68,7 +70,7 @@ export function MapSection({ index, choice, regionName, t, w, onTown }: Props) {
   /** The map weighs more than the rest of the page, so it loads when it comes near. */
   useEffect(() => {
     const load = () => {
-      Promise.all([readBranches(index.products.length), readOutline()]).then(
+      Promise.all([readBranches(index.first), readOutline()]).then(
         ([b, o]) => {
           setBranches(b)
           setLand(o)
@@ -86,7 +88,30 @@ export function MapSection({ index, choice, regionName, t, w, onTown }: Props) {
     )
     watch.observe(section.current!)
     return () => watch.disconnect()
-  }, [index])
+  }, [index.first])
+
+  const isReady = branches !== null
+  const howMany = branches?.all.length ?? 0
+  useEffect(() => {
+    let alive = true
+    const wanted = [...choice.basket.keys()].filter((p) => p >= index.first)
+    if (!isReady || !wanted.length) {
+      setBasket(choice.basket)
+      return
+    }
+    readBranchRows(index, howMany, wanted).then(
+      (found) => {
+        if (!alive) return
+        setBranches((now) => now && { ...now, more: new Map([...(now.more ?? []), ...found.flatMap((rows) => [...rows])]) })
+        setBasket(choice.basket)
+        setFailed(false)
+      },
+      () => alive && setFailed(true),
+    )
+    return () => {
+      alive = false
+    }
+  }, [index, choice.basket, isReady, howMany])
 
   useEffect(() => {
     const watch = new ResizeObserver(([e]) => {
@@ -108,8 +133,8 @@ export function MapSection({ index, choice, regionName, t, w, onTown }: Props) {
   const towns = useMemo(() => (branches ? townsOf(branches) : []), [branches])
   const town = useMemo(() => towns.find((x) => x.name === choice.town) ?? null, [towns, choice.town])
   const rated = useMemo(
-    () => (branches ? rate(branches, choice.basket, choice.promo) : []),
-    [branches, choice.basket, choice.promo],
+    () => (branches ? rate(branches, basket, choice.promo) : []),
+    [branches, basket, choice.promo],
   )
   const order = useMemo(
     () => rated.map((_, i) => i).sort((a, b) => (rated[b]?.ratio ?? 9) - (rated[a]?.ratio ?? 9)),
@@ -241,7 +266,7 @@ export function MapSection({ index, choice, regionName, t, w, onTown }: Props) {
             style={{ left: tipAt[0], top: Math.min(Math.max(tipAt[1], 46), size.height - 46) }}
           >
             <b>{tip.shop}</b> {tipRate ? w.money(tipRate.total) : t.unlisted}
-            {tipRate && !tipRate.complete ? ` (${t.estimated(tipRate.listed, choice.basket.size)})` : ''}
+            {tipRate && !tipRate.complete ? ` (${t.estimated(tipRate.listed, basket.size)})` : ''}
             <br />
             {tip.address ? `${tip.address}, ` : ''}
             {tip.town}
@@ -272,7 +297,7 @@ export function MapSection({ index, choice, regionName, t, w, onTown }: Props) {
         </datalist>
         {unknown ? <p id={`${id}no`}>{t.unknownTown}</p> : null}
         {failed ? <p role="alert">{t.failed}</p> : null}
-        {unknown ? null : !choice.basket.size ? (
+        {unknown ? null : !basket.size ? (
           <p>{t.mapEmpty}</p>
         ) : best.length ? (
           <>
@@ -292,7 +317,7 @@ export function MapSection({ index, choice, regionName, t, w, onTown }: Props) {
                       {b.town}
                       {town ? `, ${t.km(w.decimal(distance(b, town)))}` : ''}
                       {b.day === index.updated ? '' : `. ${t.pricesOf(w.day(b.day))}`}
-                      {r.complete ? null : <em>{t.estimated(r.listed, choice.basket.size)}</em>}
+                      {r.complete ? null : <em>{t.estimated(r.listed, basket.size)}</em>}
                     </span>
                     <span className="c">
                       <a
