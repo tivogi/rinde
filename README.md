@@ -4,6 +4,8 @@
 
 The same groceries hang from one rail, a receipt for every supermarket in Argentina. **Each one is as long as its price.** Push the cart through the months and watch the red part grow.
 
+**[Open it](https://tivogi.github.io/rinde/)** in your browser. There is nothing to install.
+
 ![Receipts of four supermarkets grow as 28 months go by. The white part is what the groceries cost in August 2024 and the red part is what was added since](docs/img/receipt.gif)
 
 The whole story, 36 seconds with sound.

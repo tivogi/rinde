@@ -41,7 +41,7 @@ npm run e2e                                   # needs CHROMIUM=path to a Chromiu
 
 ## Done means
 
-`node check.mjs` ends in "Everything passed", and you show its last lines. `node check.mjs collector` runs one part. It is what CI runs. Tests, lint, types and data tests pass; running twice changes nothing; the page was looked at in 390, 768 and 1440 pixels, in both languages and with letters twice as big.
+`node check.mjs` ends in "Everything passed", and you show its last lines. `node check.mjs collector` runs one part. It is what CI runs. A push to `main` that passes all of it is published at https://tivogi.github.io/rinde/. Tests, lint, types and data tests pass; running twice changes nothing; the page was looked at in 390, 768 and 1440 pixels, in both languages and with letters twice as big.
 
 Before committing, `.claude/agents/reviewer.md` reads the change in a new session: whoever wrote it is the worst judge of it.
 
