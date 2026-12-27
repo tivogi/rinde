@@ -4,9 +4,11 @@
 
 The same groceries hang from one rail, a receipt for every supermarket in Argentina. **Each one is as long as its price.** Push the cart through the months and watch the red part grow.
 
-[![Receipts of four supermarkets grow as 28 months go by. The white part is what the groceries cost in August 2024 and the red part is what was added since](docs/img/receipt.gif)](docs/video/rinde.mp4)
+[![Receipts of four supermarkets grow as 28 months go by. The white part is what the groceries cost in August 2024 and the red part is what was added since](docs/img/receipt.gif)](https://github.com/user-attachments/assets/39a62b52-f1ee-4b5b-b1eb-0cb4e2f2b9f1)
 
-[Watch the video](docs/video/rinde.mp4), 36 seconds with sound.
+The whole story, 36 seconds with sound.
+
+https://github.com/user-attachments/assets/39a62b52-f1ee-4b5b-b1eb-0cb4e2f2b9f1
 
 Fourteen products cost from $89,697 to $95,696 in Greater Buenos Aires on 23 December 2026, depending on the supermarket. In August 2024 they cost from $50,888 to $55,360 in the same nine. Maxi Carrefour asks $79,670, and was not reporting yet in 2024.
 
