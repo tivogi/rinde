@@ -4,7 +4,9 @@
 
 The same groceries hang from one rail, a receipt for every supermarket in Argentina. **Each one is as long as its price.** Push the cart through the months and watch the red part grow.
 
-![Ten receipts hang side by side. The white part is what the groceries cost in August 2024 and the red part is what was added since](docs/img/page.png)
+[![Receipts of four supermarkets grow as 28 months go by. The white part is what the groceries cost in August 2024 and the red part is what was added since](docs/img/receipt.gif)](docs/video/rinde.mp4)
+
+[Watch the video](docs/video/rinde.mp4), 36 seconds with sound.
 
 Fourteen products cost from $89,697 to $95,696 in Greater Buenos Aires on 23 December 2026, depending on the supermarket. In August 2024 they cost from $50,888 to $55,360 in the same nine. Maxi Carrefour asks $79,670, and was not reporting yet in 2024.
 
@@ -17,6 +19,10 @@ Fourteen products cost from $89,697 to $95,696 in Greater Buenos Aires on 23 Dec
 - **A cart you fill yourself**, in six regions and up to ten chains, with or without that day's offers. The page says what each supermarket is missing, and marks a price taken from another month. The address holds the cart, so a link shares it.
 - **A map of 2,382 branches** that says where your own cart costs less, down to the street.
 - **A test against the statistics office**, with the rules written before the results. It includes the part that failed.
+
+| Every supermarket | Your cart | Where it costs less |
+|---|---|---|
+| ![Ten receipts hang side by side, each as long as its price](docs/img/page.png) | ![A search for dulce de leche, with a price tag for each product and the receipt on the right](docs/img/cart.png) | ![A map of the branches of Greater Buenos Aires and the cheapest one of each chain](docs/img/map.png) |
 
 ## Is it right?
 
