@@ -292,7 +292,7 @@ export function MapSection({ index, choice, regionName, t, w, onTown }: Props) {
           {[...towns]
             .sort((a, b) => a.name.localeCompare(b.name))
             .map((x) => (
-              <option key={x.name} value={x.name} />
+              <option key={x.name} value={x.name} aria-label={x.name} />
             ))}
         </datalist>
         {unknown ? <p id={`${id}no`}>{t.unknownTown}</p> : null}

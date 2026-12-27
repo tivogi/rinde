@@ -2,7 +2,7 @@
 
 import type { Catalogue } from './data.ts'
 
-export const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 /** «1,5 lt» and «1.5L» are the same, and so are «500 grs» and «500 g». */
 const UNITS: Record<string, string> = { gr: 'g', grs: 'g', gramos: 'g', kilo: 'kg', kilos: 'kg', cc: 'ml', lt: 'l', lts: 'l', litro: 'l', litros: 'l' }
@@ -113,7 +113,11 @@ export function finder(index: Catalogue): Find {
         look(nearly)
         guessed ||= found.size > 0
       }
-      if (scores) for (const [p, s] of found) scores.has(p) ? found.set(p, s + scores.get(p)!) : found.delete(p)
+      if (scores)
+        for (const [p, s] of found) {
+          if (scores.has(p)) found.set(p, s + scores.get(p)!)
+          else found.delete(p)
+        }
       scores = found
     }
     const total = scores ?? new Map<number, number>()

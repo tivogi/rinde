@@ -20,7 +20,7 @@ export function reported(shop: Shop, month: number, product: number, promo: bool
 }
 
 /** Months after the first one in which a product may still get its first price. */
-export const PATIENCE = 2
+const PATIENCE = 2
 
 /** What the shop asked at the beginning: that month or, if it is missing, one of the next two. */
 export function firstPrice(shop: Shop, from: number, product: number, promo: boolean): Price | null {
@@ -123,7 +123,7 @@ export const gaps = (region: Region, basket: Basket, last: number): { shop: numb
     .map((shop, s) => ({ shop: s, products: [...basket.keys()].filter((p) => reported(shop, last, p, false) === null) }))
     .filter((g) => g.products.length)
 
-export interface Line {
+interface Line {
   product: number
   units: number
   now: Price | null
@@ -195,7 +195,7 @@ export const ranked = (receipts: Receipt[]) =>
   [...receipts].sort((a, b) => (a.now || Infinity) - (b.now || Infinity) || a.shop - b.shop)
 
 /** A branch is compared if it lists at least this share of the basket, in pesos. */
-export const ENOUGH = 0.6
+const ENOUGH = 0.6
 
 export interface Rated {
   branch: number

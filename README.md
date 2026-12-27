@@ -8,7 +8,7 @@ The same groceries hang from one rail, a receipt for every supermarket in Argent
 
 Fourteen products cost from $89,697 to $95,696 in Greater Buenos Aires on 23 December 2026, depending on the supermarket. In August 2024 they cost from $50,888 to $55,360 in the same nine. Maxi Carrefour asks $79,670, and was not reporting yet in 2024.
 
-> Not published yet. `cd web && npm ci && npm run dev` opens it on your computer. The page is in Spanish and English.
+> `cd web && npm ci && npm run dev` opens it on your computer. The page is in Spanish and English.
 
 ## What is in it
 
@@ -92,4 +92,12 @@ What this one brings: a receipt that is the chart, a published check of each pro
 
 Prices: [SEPA, Precios Claros](https://datos.produccion.gob.ar/dataset/sepa-precios), Government of Argentina, CC BY 4.0. Official averages: [INDEC](https://www.indec.gob.ar/). Towns: [Georef](https://www.argentina.gob.ar/georef). Outline: [Natural Earth](https://www.naturalearthdata.com/), public domain. Type: [Archivo](https://github.com/Omnibus-Type/Archivo), OFL.
 
-Built with [Claude Code](https://claude.com/claude-code). The prompts for each stage are in [prompts](prompts/README.md).
+## How it was built
+
+With [Claude Code](https://claude.com/claude-code), one stage at a time. Every agent reads the same [instructions](AGENTS.md), each stage has its [prompt](prompts/README.md), and each decision is [written down](docs/adr/README.md) with what was discarded. One command, `node check.mjs`, runs every check here and in CI. The files with results are [closed](.claude/settings.json) to edits by hand, and [a reviewer](.claude/agents/reviewer.md) that did not write the change looks for the mistakes this project is prone to.
+
+## License
+
+Copyright © 2026 Tomás Vicente. You may read and run this code for noncommercial purposes. Changing it, copying it into another project or distributing it needs my written permission: [PolyForm Strict 1.0.0](LICENSE). The source is public, but this is not open source.
+
+What comes from others keeps its own licence: [NOTICE.md](NOTICE.md).

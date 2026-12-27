@@ -6,7 +6,7 @@ export const AISLES = [
   'pantry', 'fresh', 'frozen', 'sweets', 'drinks', 'alcohol', 'cleaning', 'care', 'baby', 'pets', 'home',
 ] as const
 export type Aisle = (typeof AISLES)[number]
-export interface Product {
+interface Product {
   code: string
   es: string
   /** Without it, the product keeps the name that its pack has in Spanish. */
@@ -25,7 +25,7 @@ export interface Product {
   shops?: number
 }
 /** What a product is: rice, shampoo, dog food. */
-export interface Type {
+interface Type {
   aisle: Aisle
   es: string
   en: string
@@ -41,7 +41,7 @@ export interface Index {
   whole: Whole
 }
 /** How large the whole catalogue is, and how its prices are split in files. */
-export interface Whole {
+interface Whole {
   products: number
   /** Prices of every month, shop and region. */
   prices: number

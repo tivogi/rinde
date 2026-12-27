@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { bars } from './barcode.ts'
 import { type Basket, cheapestAt, priceAt } from './basket.ts'
 import { AISLES, type Aisle, type Catalogue, isHere, type Region } from './data.ts'
@@ -42,14 +42,13 @@ export function Shelf(props: Props) {
 
   /** The first products are always on the shelf. The rest, only where two companies can be compared. */
   const bit = 1 << index.regions.findIndex((r) => r.id === region.region)
-  const isSold = (p: number) => p < index.first || ((index.products[p]!.regions ?? 0) & bit) > 0
+  const isSold = useCallback((p: number) => p < index.first || ((index.products[p]!.regions ?? 0) & bit) > 0, [index, bit])
   const find = useMemo(() => finder(index), [index])
   const answer = useMemo(() => (wanted ? find(wanted) : null), [find, wanted])
 
   const inAisle = useMemo(
     () => index.products.flatMap((p, i) => (p.aisle === aisle && isSold(i) ? [i] : [])),
-    // `isSold` depends on nothing else.
-    [index, aisle, bit],
+    [index, aisle, isSold],
   )
   const types = useMemo(() => {
     const count = new Map<number, number>()

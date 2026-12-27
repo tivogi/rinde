@@ -44,7 +44,7 @@ export function between(a: View, b: View, k: number): View {
 }
 
 /** The prices at the two ends of the colours, over what the middle branch asks. */
-export interface Range {
+interface Range {
   cheap: number
   dear: number
 }
@@ -54,7 +54,7 @@ const STOPS: [number, [number, number, number]][] = [
   [0.5, [186, 196, 214]],
   [1, [96, 124, 200]],
 ]
-export function colour(ratio: number, { cheap, dear }: Range): string {
+function colour(ratio: number, { cheap, dear }: Range): string {
   const k = Math.min(1, Math.max(0, (ratio - cheap) / Math.max(1e-6, dear - cheap)))
   const i = k < 0.5 ? 0 : 1
   const [a, from] = STOPS[i]!
@@ -63,7 +63,7 @@ export function colour(ratio: number, { cheap, dear }: Range): string {
   return `rgb(${from.map((v, c) => Math.round(v + (to[c]! - v) * mix)).join(' ')})`
 }
 
-export const dot = (view: View) => Math.min(7, Math.max(2.1, 1.9 + 0.55 / Math.sqrt(view.scale)))
+const dot = (view: View) => Math.min(7, Math.max(2.1, 1.9 + 0.55 / Math.sqrt(view.scale)))
 
 export interface Scene {
   view: View
