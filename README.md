@@ -4,7 +4,7 @@
 
 The same groceries hang from one rail, a receipt for every supermarket in Argentina. **Each one is as long as its price.** Push the cart through the months and watch the red part grow.
 
-[![Receipts of four supermarkets grow as 28 months go by. The white part is what the groceries cost in August 2024 and the red part is what was added since](docs/img/receipt.gif)](https://github.com/user-attachments/assets/39a62b52-f1ee-4b5b-b1eb-0cb4e2f2b9f1)
+![Receipts of four supermarkets grow as 28 months go by. The white part is what the groceries cost in August 2024 and the red part is what was added since](docs/img/receipt.gif)
 
 The whole story, 36 seconds with sound.
 
