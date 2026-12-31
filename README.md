@@ -10,7 +10,7 @@ The same groceries hang from one rail, a receipt for every supermarket in Argent
 
 The whole story, 36 seconds with sound.
 
-https://github.com/user-attachments/assets/39a62b52-f1ee-4b5b-b1eb-0cb4e2f2b9f1
+https://github.com/user-attachments/assets/772b8e1d-b22e-49d1-bfef-0403ace61f19
 
 Fourteen products cost from $89,697 to $95,696 in Greater Buenos Aires on 23 December 2026, depending on the supermarket. In August 2024 they cost from $50,888 to $55,360 in the same nine. Maxi Carrefour asks $79,670, and was not reporting yet in 2024.
 
